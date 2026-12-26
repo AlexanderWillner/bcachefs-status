@@ -1,4 +1,4 @@
-name: Upstream status review
+name: Weekly status review
 
 on:
   schedule:
@@ -10,11 +10,12 @@ permissions:
 
 jobs:
   evidence:
-    name: Collect upstream evidence
+    name: Collect evidence and open AI update PR
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       issues: write
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -23,6 +24,11 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.5.0"
+
+      - name: Set up Node for Lighthouse
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -34,13 +40,62 @@ jobs:
         id: drift
         run: bun run drift
 
+      - name: Request AI status proposals
+        id: ai
+        env:
+          OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+          OPENCODE_GO_MODEL: deepseek-v4.1-flash
+          OPENCODE_GO_API_URL: https://opencode.ai/inference/go/openai/v1/chat/completions
+        run: bun run ai-review
+
       - name: Upload evidence reports
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: status-evidence
           path: reports
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 30
+
+      - name: Validate proposed status update
+        if: steps.ai.outputs.changed == 'true'
+        run: |
+          bun run validate
+          bun test
+          bun run lint
+          bun run format
+          bun run build
+
+      - name: Run Lighthouse for light and dark themes
+        if: steps.ai.outputs.changed == 'true'
+        run: |
+          google-chrome --version
+          bun run lighthouse
+
+      - name: Open pull request for human review
+        if: steps.ai.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          existing=$(gh pr list --state open --label status-data --json number --jq length)
+          if [ "$existing" != "0" ]; then
+            echo "An open status-data PR already exists; leaving review to it."
+            exit 0
+          fi
+          branch="status-ai/weekly-$(date -u +%F)-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/status.json
+          git commit -m "chore: weekly AI status update $(date -u +%F)"
+          git push origin "$branch"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "chore: weekly AI status update $(date -u +%F)" \
+            --body-file reports/pr-body.md \
+            --label status-data
 
       - name: Open review issue for new upstream release
         if: steps.drift.outputs.drift == 'true'

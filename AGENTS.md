@@ -69,8 +69,11 @@ primary upstream evidence.
   line, reject unsupported claims and apply accepted changes manually to
   `data/status.json`.
 - Never let an agent, script or workflow rewrite status data or commit without
-  human review. The scheduled `Upstream status review` workflow may open
-  issues, but it must not mutate status data.
+  human review before merge. The scheduled `Weekly status review` workflow may
+  apply only cited, validated proposals to a bot branch and open a PR; it must
+  never push to `main`, merge, auto-apply uncited proposals or print secrets.
+- The weekly job uses OpenCode Go `deepseek-v4.1-flash` with the
+  `OPENCODE_GO_API_KEY` Actions secret. Do not place API keys in files or logs.
 - Follow `prompts/status-review.md` for the proposal contract and
   `docs/status-maintenance.md` for the full workflow.
 
@@ -97,8 +100,8 @@ primary upstream evidence.
 - `tests/`: Bun tests for filtering, validation, evidence collection and drift
   reports.
 - `docs/status-maintenance.md`: maintainer concept and release checklist.
-- `.github/workflows/`: CI, Cloudflare Pages deploy and scheduled upstream
-  review.
+- `.github/workflows/`: CI, Cloudflare Pages deploy and scheduled weekly
+  status review/AI update.
 - `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,
   `CHANGELOG.md`, `LICENSE`.
 

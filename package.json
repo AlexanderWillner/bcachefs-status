@@ -21,6 +21,7 @@
     "evidence": "bun scripts/collect-evidence.mjs",
     "drift": "bun scripts/drift-report.mjs",
     "lighthouse": "bun scripts/lighthouse.mjs",
+    "ai-review": "bun scripts/ai-review.mjs",
     "lint": "oxlint .",
     "format": "oxfmt --check .",
     "format:write": "oxfmt ."

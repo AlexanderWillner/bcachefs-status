@@ -20,12 +20,17 @@ status page project, not to bcachefs.
 - Locally hosted, subsetted FiraGO fonts under the SIL Open Font License.
 - Data validation, evidence collector, upstream drift report and AI review
   prompt for documented status updates.
+- Weekly GitHub Actions status review using OpenCode Go
+  `deepseek-v4.1-flash` with `OPENCODE_GO_API_KEY`; cited, validated proposals
+  are applied to a bot branch and opened as a human-review PR, with full local
+  checks and Lighthouse run first. Uncited, invalid and no-op proposals are
+  skipped and reported.
 - Lighthouse audits for light and dark themes, with thresholds enforced in CI
   and local `just lighthouse`.
 - Cloudflare Pages configuration, custom 404 page, robots.txt and security
   headers.
 - GitHub Actions CI, automatic Cloudflare Pages deployment and a scheduled
-  upstream status review workflow.
+  weekly status review workflow.
 - Contributor documentation, license, security policy, code of conduct,
   changelog, issue forms and pull request template.
 - `AGENTS.md` with AI collaborator rules and maintenance workflow.

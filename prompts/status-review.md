@@ -15,6 +15,7 @@ Your job is to propose **only evidence-backed corrections**. You do not edit fil
 7. Notes must stay under 520 characters, be plain English (backticks for code names are fine), and avoid em dashes.
 8. Do not claim performance, stability or security guarantees that the evidence does not state.
 9. If a signal has no hits, treat that as "unverified", not as proof that a feature is missing or removed.
+10. Do not propose status or note changes based on `Documentation/future/` design notes or other unreleased master-only material. Mention those only in `newFeatureCandidates` or `questionsForMaintainer`.
 
 ## Output format
 

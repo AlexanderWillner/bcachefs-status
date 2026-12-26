@@ -37,6 +37,10 @@ format-write:
 evidence *args:
     bun scripts/collect-evidence.mjs {{args}}
 
+# Request AI status proposals from reports/ai-review.md (needs OPENCODE_GO_API_KEY)
+ai-review *args:
+    bun scripts/ai-review.mjs {{args}}
+
 # Build and serve dist/ locally on http://127.0.0.1:4173
 dev: build
     bun scripts/serve.mjs

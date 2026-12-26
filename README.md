@@ -34,13 +34,14 @@ public/404.html              Static not-found page
 scripts/build.mjs            Renders data/status.json + template into dist/
 scripts/validate-data.mjs    Schema and consistency checks for status data
 scripts/collect-evidence.mjs Collects upstream docs/source evidence and writes AI review input
+scripts/ai-review.mjs       Calls OpenCode Go and applies validated, cited status proposals
 scripts/drift-report.mjs     Summarizes upstream changelog drift for the scheduled review
 scripts/lighthouse.mjs       Runs Lighthouse in light and dark themes with thresholds
 scripts/serve.mjs            Tiny local static server for dist/
 prompts/status-review.md     Prompt and output contract for AI-assisted status review
-tests/                       Bun tests for filtering, validation, evidence and drift reporting
+tests/                       Bun tests for filtering, validation, evidence, drift and AI proposals
 docs/status-maintenance.md   Manual and AI-assisted update workflow
-.github/workflows/           CI, Cloudflare Pages deployment and scheduled upstream review
+.github/workflows/           CI, Cloudflare Pages deployment and scheduled weekly status review
 .github/                     CODEOWNERS, issue forms, PR template and Dependabot
 AGENTS.md                    AI collaborator rules and update workflow
 LICENSE                      GPL-2.0, same license as bcachefs
@@ -81,12 +82,20 @@ concept, release checklist and guardrails.
 - **Deployment** runs in the same workflow on `main` after checks and Lighthouse
   pass, uploading `dist/` to Cloudflare Pages. Required repository secrets:
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-- **Upstream review** (`.github/workflows/status-review.yml`) runs weekly on
-  Mondays and on manual dispatch. It collects upstream evidence from `master`,
-  uploads the reports artifact and opens an issue when changelog headings newer
-  than the reference release appear. It never changes status data automatically;
-  maintainers run the manual/AI review and open a pull request.
+- **Weekly review** (`.github/workflows/status-review.yml`) runs Mondays at
+  06:23 UTC and on manual dispatch. It collects evidence from upstream `master`,
+  asks OpenCode Go `deepseek-v4.1-flash` for cited proposals using the
+  `OPENCODE_GO_API_KEY` repository secret, applies only validated cited changes,
+  runs validation, tests, lint, format, build and Lighthouse, and opens a
+  `status-data` PR for human review. It never merges or pushes to `main`. If an
+  open `status-data` PR already exists, it skips opening another. It also opens
+  an issue when changelog headings newer than the reference release appear and
+  uploads `reports/` as an artifact.
 - **Dependabot** checks Bun dependencies and GitHub Actions weekly.
+
+Required repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+and `OPENCODE_GO_API_KEY`. The weekly job runs full checks before opening its
+PR, so review does not depend on a second workflow triggered by the bot PR.
 
 Local builds and tests never deploy. Production deployment happens only through
 the protected `main` branch workflow or an explicit authenticated

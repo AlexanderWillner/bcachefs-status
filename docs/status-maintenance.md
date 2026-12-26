@@ -78,7 +78,7 @@ The collector:
 - Writes `reports/evidence.json`, `reports/ai-review.md` (prompt plus embedded evidence) and `reports/drift.md` when summarized with `just drift` (`bun run drift`).
 - Warns when the inspected commit differs from baseline or when changelog headings newer than the baseline exist.
 
-Useful triggers: after every release tag, after notable changelog merges, and on a scheduled cadence. The scheduled GitHub workflow (`Upstream status review`) runs weekly on Mondays, uploads the reports artifact and opens an issue when changelog headings newer than the reference release appear. It does not change data automatically.
+Useful triggers: after every release tag, after notable changelog merges, and on a scheduled cadence. The weekly GitHub Actions workflow automates evidence collection and AI proposals (see Weekly automated PR below).
 
 ### 2. Run the AI review
 
@@ -109,9 +109,23 @@ Treat the AI output as a pull request proposal, not as truth.
 
 ## Repository automation
 
+### Weekly automated PR
+
+The `Weekly status review` GitHub Actions workflow runs the same flow every Monday at 06:23 UTC and on manual dispatch. It calls OpenCode Go `deepseek-v4.1-flash` with the `OPENCODE_GO_API_KEY` repository secret and the endpoint `https://opencode.ai/inference/go/openai/v1/chat/completions`.
+
+`scripts/ai-review.mjs` applies only proposals that include citations, reference an existing feature and pass schema validation. It updates `meta.updated` and the changed rows' `verified` date, runs `validate`, tests, lint, format, build and Lighthouse, then opens a PR labeled `status-data` for human review. Unknown ids, missing citations, invalid fields and no-op proposals are listed as skipped in the PR body. New feature candidates and maintainer questions are included for review but not applied. The job never merges, never pushes to `main`, and skips opening a new PR while another open `status-data` PR exists.
+
+Local dry run against an existing evidence bundle:
+
+```sh
+OPENCODE_GO_API_KEY=... bun scripts/ai-review.mjs --dry-run
+```
+
+## Repository automation
+
 - `.github/workflows/ci.yml` runs validation, tests, lint, formatting, build and Lighthouse (light and dark) for pushes and pull requests.
 - After the checks pass on `main`, the same workflow deploys `dist/` to Cloudflare Pages. Repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-- `.github/workflows/status-review.yml` runs weekly and on manual dispatch. It collects evidence from upstream `master`, uploads `reports/` as an artifact, and opens a `Status review: bcachefs-tools vX.Y.Z` issue once per new changelog heading set. Use the artifact's `ai-review.md` for the manual/AI review step.
+- `.github/workflows/status-review.yml` runs weekly and on manual dispatch. It collects evidence from upstream `master`, calls OpenCode Go `deepseek-v4.1-flash` via `OPENCODE_GO_API_KEY`, validates and opens a human-review PR when there are accepted proposals, uploads `reports/` as an artifact, and opens a `Status review: bcachefs-tools vX.Y.Z` issue once per new changelog heading set.
 - Dependabot checks Bun dependencies and GitHub Actions weekly.
 - Deployment is a separate job requiring both `check` and `lighthouse`; local builds never deploy.
 
@@ -135,7 +149,7 @@ When a new `bcachefs-tools` release is tagged:
 
 ## Guardrails
 
-- Do not let an AI agent directly modify `data/status.json` or commit without review.
+- Do not let an AI agent directly modify `data/status.json` or merge without review. The weekly workflow may only commit validated, cited proposals to a bot branch and open a PR; it must never push to `main`, auto-merge or apply uncited proposals.
 - Do not treat missing search hits (`unmatchedSignals`) as a negative status signal; absence of evidence is not evidence of absence.
 - Keep `sources` pointing to upstream primary sources (manual, changelog tag URLs, official docs) rather than secondary write-ups.
 - When the manual and changelog disagree, prefer the release changelog and source. Known example: the manual and man page can lag behind the 1.40 erasure-coding parity changes.
