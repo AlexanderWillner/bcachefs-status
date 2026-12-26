@@ -28,9 +28,6 @@ if (!existsSync(lighthouseBin)) {
 }
 mkdirSync(reportsDir, { recursive: true });
 
-const macChrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const chromePath = process.env.CHROME_PATH ?? (existsSync(macChrome) ? macChrome : undefined);
-
 const server = Bun.spawn([process.execPath, "scripts/serve.mjs"], {
   cwd: projectRoot,
   env: { ...process.env, PORT: String(port) },
@@ -63,7 +60,6 @@ function runLighthouse(theme) {
     `${baseUrl}/`,
   ];
   const env = { ...process.env };
-  if (chromePath) env.CHROME_PATH = chromePath;
   const result = spawnSync(lighthouseBin, flags, {
     cwd: projectRoot,
     env,

@@ -42,5 +42,7 @@ status page project, not to bcachefs.
   dashboard, independent 1.40.1 assessment and status-correction issue form.
 - Documented that feature-row updates live in `data/status.json`, while release
   updates also touch the static upgrade notes and README reference line.
+- Lighthouse runner relies on automatic Chrome discovery or `CHROME_PATH`
+  instead of a macOS-only Chrome path.
 
 [Unreleased]: https://github.com/AlexanderWillner/bcachefs-status/commits/main
