@@ -726,8 +726,8 @@ h2 {
 .row-sources {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.1rem 0.38rem;
+  align-items: center;
+  gap: 0.25rem 0.55rem;
   margin: 0.45rem 0 0;
   color: var(--muted);
   font-size: 0.76rem;
@@ -740,6 +740,10 @@ h2 {
 }
 
 .row-sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding-inline: 0.15rem;
   color: var(--muted);
   text-decoration-color: var(--line-strong);
 }
@@ -846,6 +850,57 @@ h2 {
   }
 }
 
+/* Upgrades */
+
+.upgrades {
+  padding-block: clamp(3rem, 6vw, 4.75rem);
+  border-top: 1px solid var(--line-strong);
+}
+
+.upgrades-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.upgrades h2 {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+}
+
+.upgrade-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upgrade-list li {
+  position: relative;
+  max-inline-size: 70ch;
+  padding-left: 1.15rem;
+  color: var(--ink-soft);
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+.upgrade-list li::before {
+  position: absolute;
+  top: 0.68em;
+  left: 0;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--line-strong);
+  content: "";
+}
+
+.upgrade-list strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 /* Method */
 
 .method {
@@ -945,8 +1000,13 @@ h2 {
 
 @media (max-width: 860px) {
   .hero-grid,
-  .method-grid {
+  .method-grid,
+  .upgrades-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .upgrades-grid {
+    gap: 1.25rem;
   }
 
   .release {

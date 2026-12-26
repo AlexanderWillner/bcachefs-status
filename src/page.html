@@ -45,6 +45,7 @@
           <nav aria-label="Page sections">
             <ul class="nav-list">
               <li><a href="#features">Feature status</a></li>
+              <li><a href="#upgrades">Upgrade notes</a></li>
               <li><a href="#method">Method</a></li>
               <li><a href="https://bcachefs.org/">bcachefs.org</a></li>
             </ul>
@@ -154,14 +155,67 @@
         </div>
       </section>
 
+      <section class="upgrades" id="upgrades" aria-labelledby="upgrades-title">
+        <div class="shell upgrades-grid">
+          <div>
+            <h2 id="upgrades-title">Before upgrading</h2>
+          </div>
+          <ul class="upgrade-list">
+            <li>
+              <strong>Use 1.40.2.</strong> 1.40.0 packages reported the module as 1.39.7 (fixed in
+              1.40.1), and 1.40.2 prevents Debian 13 upgrades from removing the module. Confirm that
+              the tools and the loaded module report the same version. See
+              <a href="https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/Changelog.mdwn"
+                >Changelog 1.40.2</a
+              >
+              and
+              <a href="https://github.com/koverstreet/bcachefs-tools/blob/v1.40.1/Changelog.mdwn"
+                >1.40.1</a
+              >.
+            </li>
+            <li>
+              <strong>Check build and kernel support.</strong> The DKMS module supports Linux 6.16
+              and later. Prebuilt modules need no Rust; local DKMS builds require Rust 1.89+,
+              <code>rust-src</code> and kernel headers. See
+              <a href="https://bcachefs.org/">bcachefs.org</a>
+              and
+              <a href="https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+                >Changelog 1.40.0</a
+              >.
+            </li>
+            <li>
+              <strong>Expect an on-disk format update.</strong> Format 1.40 is adopted when needed.
+              Default <code>version_upgrade=compatible</code> keeps older releases able to mount; an
+              incompatible upgrade is one-way until <code>bcachefs downgrade</code>. Filesystems
+              older than metadata version 0.14 need older tools for an intermediate fsck first. Keep
+              verified backups. See
+              <a href="https://bcachefs.org/bcachefs-principles-of-operation.pdf">Manual §3</a>
+              and
+              <a href="https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+                >Changelog 1.40.0</a
+              >.
+            </li>
+            <li>
+              <strong>Update automation.</strong> Since 1.40, <code>fsck</code> exits 1 instead of 9
+              when it repaired errors. Test boot, mount and recovery on representative data before
+              upgrading production systems. See
+              <a href="https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+                >Changelog 1.40.0</a
+              >.
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <section class="method" id="method" aria-labelledby="method-title">
         <div class="shell method-grid">
           <div>
             <h2 id="method-title">Method &amp; sources</h2>
             <p>
               Status labels summarise what the upstream documentation, release changelog and source
-              say for the reference release. They are a reading aid, not an upstream stability
-              guarantee.
+              say for the reference release. They are a reading aid, not independent testing, a
+              throughput rating or an upstream stability guarantee. Feature combinations, hardware
+              and workloads can behave differently.
             </p>
             <p>
               Baseline: <strong>bcachefs-tools {{VERSION}}</strong> ({{RELEASED}}, tag commit
@@ -170,11 +224,15 @@
             </p>
             <p>
               The page is generated from one versioned data file; the status definitions above apply
-              to every row.
+              to every row. Missing or wrong entry?
+              <a href="https://github.com/AlexanderWillner/bcachefs-status/issues/new/choose"
+                >Open a status correction issue</a
+              >. Independent assessments and upstream CI cover their own versions and may lag this
+              baseline.
             </p>
           </div>
           <div>
-            <h3>Primary sources</h3>
+            <h3>Sources &amp; further checks</h3>
             <ul class="source-list">
               {{LINKS}}
             </ul>

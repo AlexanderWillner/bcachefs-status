@@ -131,7 +131,7 @@ When a new `bcachefs-tools` release is tagged:
    ```
    Each ref gets its own `.cache/bcachefs-tools-<ref>` clone, so remove that cache directory when you need a clean fetch.
 4. Update rows from the changelog and manual for the release; mark unreleased master-only work as `in-progress` with `Master only` in `milestone` and a note saying it is not in the baseline.
-5. Update `CHANGELOG.md` under `[Unreleased]`, run `just check` and `just lighthouse`, preview on desktop and mobile, and open a pull request.
+5. Update `CHANGELOG.md` under `[Unreleased]`, review and update the static `Before upgrading` section in `src/page.html` for the new release, run `just check` and `just lighthouse`, preview on desktop and mobile, and open a pull request.
 
 ## Guardrails
 

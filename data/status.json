@@ -105,6 +105,18 @@
       {
         "label": "Documentation",
         "url": "https://bcachefs-docs.readthedocs.io/en/latest/"
+      },
+      {
+        "label": "Issue tracker",
+        "url": "https://github.com/koverstreet/bcachefs-tools/issues"
+      },
+      {
+        "label": "Upstream CI dashboard",
+        "url": "https://evilpiepirate.org/~testdashboard/ci?user=kmo&branch=master"
+      },
+      {
+        "label": "Independent 1.40.1 assessment",
+        "url": "https://gist.github.com/colttt/fba8ea4ed773a62ca099396eb32e5c91"
       }
     ]
   },
@@ -623,7 +635,7 @@
       "category": "recovery",
       "status": "caveats",
       "milestone": "1.37",
-      "notes": "Automatic recent-journal scrub and manual `journal_rewind=` restore metadata; `-o nochanges` allows safe inspection. Metadata only: recycled buckets and nocow data cannot be recovered, and rewind depth is bounded by journal size and a best-effort discard reserve.",
+      "notes": "`scrub_recent_journal_entries=always` and manual `journal_rewind=` can restore metadata; the default `unclean` policy currently does nothing. `-o nochanges` allows safe inspection. Metadata only: recycled buckets and nocow data cannot be recovered; rewind depth is bounded by journal size and a best-effort discard reserve.",
       "sources": [
         {
           "label": "Manual §5.4",
@@ -636,6 +648,10 @@
         {
           "label": "Changelog 1.37.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        },
+        {
+          "label": "Changelog 1.40.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
         }
       ],
       "signals": ["journal_rewind", "journal rewind", "scrub_recent_journal_entries"],

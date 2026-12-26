@@ -29,4 +29,14 @@ status page project, not to bcachefs.
 - Contributor documentation, license, security policy, code of conduct,
   changelog, issue forms and pull request template.
 
+### Changed
+
+- Clarified that automatic journal scrub only runs with
+  `scrub_recent_journal_entries=always`; the default `unclean` policy currently
+  does nothing.
+- Added a "Before upgrading" section covering package versions, DKMS build
+  requirements, on-disk format compatibility and the `fsck` exit-code change.
+- Added scope clarifications plus links to the issue tracker, upstream CI
+  dashboard, independent 1.40.1 assessment and status-correction issue form.
+
 [Unreleased]: https://github.com/AlexanderWillner/bcachefs-status/commits/main
