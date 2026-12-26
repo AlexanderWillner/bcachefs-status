@@ -49,6 +49,10 @@ status page project, not to bcachefs.
 - Corrected the inline data limit, format upgrade policy, discard reserve,
   degraded mount and fsck notes against the 1.40.2 source. Added source links
   for the corrected claims and attributed the stability assessment to upstream.
+- Added source links for journal replica fallback, checksum option names,
+  degraded mount timeout, nocow scrub limits, fsck damage tracking and safe
+  inspection with `nochanges`; removed unsourced wording from zoned devices and
+  deduplication notes and fixed the format changelog link label.
 - Documented that `just drift` generates the drift report.
 
 [Unreleased]: https://github.com/AlexanderWillner/bcachefs-status/commits/main

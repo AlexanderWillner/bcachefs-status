@@ -150,7 +150,7 @@
       "notes": "CRC32C by default, with `crc64` and `xxhash` selectable. Format 1.40 adds a per-extent checksum field for inline data. Nocow data has no checksum.",
       "sources": [
         {
-          "label": "Manual §2.1.1",
+          "label": "Manual §2.1.1, §7.5",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
         },
         {
@@ -460,6 +460,10 @@
         {
           "label": "Changelog 1.40.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        },
+        {
+          "label": "Source: journal_replicas()",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/journal/journal.rs#L870-L875"
         }
       ],
       "signals": ["journal_replicas"],
@@ -494,7 +498,7 @@
       "notes": "Add, remove, evacuate, take online or offline, and resize devices while mounted; `device resize-journal` grows the journal online.",
       "sources": [
         {
-          "label": "Manual §4.5",
+          "label": "Manual §4.4-§4.5",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
         },
         {
@@ -514,6 +518,10 @@
       "notes": "Mount waits for missing members up to `missing_dev_timeout` (30 s by default), then applies `degraded=ask|no|yes|very`. Writable mounts can re-replicate onto remaining devices and fill them. Answering `r` mounts read-only and skips re-replication. Recovery may still write to disk unless `nochanges` is set.",
       "sources": [
         {
+          "label": "Manual §4.2.2",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
           "label": "Manual §4.2.4",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
         },
@@ -528,6 +536,10 @@
         {
           "label": "Recovery write conditions",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/init/passes.rs#L810-L818"
+        },
+        {
+          "label": "Manual §5.3.1 (nochanges)",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
         }
       ],
       "signals": ["degraded", "missing_dev_timeout", "degraded mount"],
@@ -567,6 +579,10 @@
         },
         {
           "label": "Manual §5.1",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Manual §2.1.4 (nocow)",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
         }
       ],
@@ -630,6 +646,10 @@
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
         },
         {
+          "label": "Changelog 1.39.0 (damage tracking)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.0/Changelog.mdwn"
+        },
+        {
           "label": "fsck options and dispatch",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/src/commands/fsck.rs#L193-L227"
         }
@@ -658,8 +678,8 @@
           "url": "https://bcachefs.org/"
         },
         {
-          "label": "Online fsck options",
-          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/check.rs#L1123-L1145"
+          "label": "Online fsck path",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/check.rs#L1091-L1145"
         }
       ],
       "signals": ["online fsck", "fix_safe", "PASS_ONLINE"],
@@ -674,7 +694,7 @@
       "notes": "`scrub_recent_journal_entries=always` and manual `journal_rewind=` can restore metadata; the default `unclean` policy currently does nothing. `-o nochanges` allows safe inspection. Metadata only: recycled buckets and nocow data cannot be recovered; rewind depth is bounded by journal size and a best-effort discard reserve.",
       "sources": [
         {
-          "label": "Manual §5.4",
+          "label": "Manual §5.3.1, §5.4",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
         },
         {
@@ -839,7 +859,7 @@
       "category": "roadmap",
       "status": "not-implemented",
       "milestone": "Not yet",
-      "notes": "The FAQ explicitly states bcachefs does not support data deduplication. Reflinks provide explicit sharing only.",
+      "notes": "The FAQ explicitly states bcachefs does not support data deduplication.",
       "sources": [
         {
           "label": "FAQ",
@@ -871,7 +891,7 @@
       "category": "roadmap",
       "status": "in-progress",
       "milestone": "Master only",
-      "notes": "Not in the 1.40.2 release. Work on master adds direct zoned-device handling and a Zoned devices manual section; the public roadmap still lists Zoned/SMR support as planned.",
+      "notes": "Not in the 1.40.2 release. Work on master adds direct zoned-device handling (`fs/alloc/zones.rs`); the public roadmap still lists Zoned/SMR support as planned.",
       "sources": [
         {
           "label": "Roadmap",
