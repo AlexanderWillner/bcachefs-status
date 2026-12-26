@@ -9,7 +9,7 @@ There is one source of truth: `data/status.json`. The page (`dist/index.html`) i
 1. **Deterministic collection:** schema validation, signal-based evidence extraction and static site build.
 2. **Judgement:** a human or an AI proposes status/notes changes from cited evidence. A human accepts or rejects them and commits the data change.
 
-AI never writes directly to `data/status.json` in this workflow. It receives evidence and returns proposals; the maintainer applies accepted proposals.
+AI never writes directly to `data/status.json` in this workflow. It receives evidence and returns proposals; the maintainer applies accepted proposals. The repository persona and agent rules are in `AGENTS.md`.
 
 ## Data model
 
@@ -141,5 +141,5 @@ When a new `bcachefs-tools` release is tagged:
 - When the manual and changelog disagree, prefer the release changelog and source. Known example: the manual and man page can lag behind the 1.40 erasure-coding parity changes.
 - Official wiki pages (`bcachefs.org/FAQ/`, `Roadmap/`, `Wishlist/`) are not part of the `bcachefs-tools` repository and are not scanned by the collector. Check them manually when reviewing roadmap, wishlist or FAQ-backed rows.
 - Do not include secrets or non-public data; the evidence reports and static site are public artifacts.
-- Keep `.cache/`, `reports/`, `dist/` and local `MEMORY.md` untracked via `.gitignore`.
+- Keep `.cache/`, `reports/` and `dist/` untracked via `.gitignore`.
 - Never put deployment tokens in source or logs; use GitHub Actions secrets.

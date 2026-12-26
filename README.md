@@ -42,6 +42,7 @@ tests/                       Bun tests for filtering, validation, evidence and d
 docs/status-maintenance.md   Manual and AI-assisted update workflow
 .github/workflows/           CI, Cloudflare Pages deployment and scheduled upstream review
 .github/                     CODEOWNERS, issue forms, PR template and Dependabot
+AGENTS.md                    POC AI collaborator persona and update rules
 LICENSE                      GPL-2.0, same license as bcachefs
 ```
 
@@ -54,6 +55,11 @@ LICENSE                      GPL-2.0, same license as bcachefs
    `[Unreleased]`.
 3. Run `just check` and `just lighthouse`. The build regenerates
    `dist/index.html`; do not edit `dist/` by hand.
+
+For a feature-row change, editing `data/status.json` is enough: CI rebuilds and
+publishes the site from `main`. For a new reference release, also update
+`meta.baseline` and `meta.source`, the static `Before upgrading` section in
+`src/page.html`, and the reference line in this README.
 
 For the AI-assisted review path, run `just evidence`. It checks out the upstream
 `bcachefs-tools` repository into `.cache/` (one cache per ref) if needed, scans

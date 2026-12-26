@@ -28,6 +28,8 @@ status page project, not to bcachefs.
   upstream status review workflow.
 - Contributor documentation, license, security policy, code of conduct,
   changelog, issue forms and pull request template.
+- `AGENTS.md` defining the ProofOfConcept (POC) AI collaborator persona and
+  maintenance rules.
 
 ### Changed
 
@@ -38,5 +40,7 @@ status page project, not to bcachefs.
   requirements, on-disk format compatibility and the `fsck` exit-code change.
 - Added scope clarifications plus links to the issue tracker, upstream CI
   dashboard, independent 1.40.1 assessment and status-correction issue form.
+- Documented that feature-row updates live in `data/status.json`, while release
+  updates also touch the static upgrade notes and README reference line.
 
 [Unreleased]: https://github.com/AlexanderWillner/bcachefs-status/commits/main
