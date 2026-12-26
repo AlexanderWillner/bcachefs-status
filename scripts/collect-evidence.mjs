@@ -1,0 +1,330 @@
+#!/usr/bin/env bun
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { validateStatusData } from "./validate-data.mjs";
+
+export const KIND_LIMITS = { changelog: 4, docs: 2, source: 3 };
+const MAX_LINE_LENGTH = 200;
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function compileSignal(term) {
+  const cleaned = term.trim();
+  if (!cleaned) return null;
+  // Short terms such as ACL, COW, FUSE or xz must not match inside longer words.
+  if (cleaned.length <= 4) {
+    const regex = new RegExp(`\\b${escapeRegExp(cleaned)}\\b`, "i");
+    return (line) => regex.test(line);
+  }
+  const lower = cleaned.toLowerCase();
+  return (line) => line.toLowerCase().includes(lower);
+}
+
+function truncate(line) {
+  const text = line.trim().replace(/\s+/g, " ");
+  return text.length > MAX_LINE_LENGTH ? `${text.slice(0, MAX_LINE_LENGTH - 3)}...` : text;
+}
+
+export function makeFile(path, text, lineVersions = null) {
+  const lines = text.split(/\r?\n/);
+  return {
+    path,
+    lines,
+    linesLower: lines.map((line) => line.toLowerCase()),
+    lineVersions,
+  };
+}
+
+export function collectFeatureEvidence(feature, corpus) {
+  const hits = { changelog: [], docs: [], source: [] };
+  const seen = new Set();
+  const matchedSignals = new Set();
+
+  for (const signal of feature.signals) {
+    const matches = compileSignal(signal);
+    if (!matches) continue;
+
+    for (const kind of ["changelog", "docs", "source"]) {
+      for (const file of corpus[kind]) {
+        const index = file.lines.findIndex((line) => matches(line));
+        if (index === -1) continue;
+
+        matchedSignals.add(signal);
+        const key = `${kind}:${file.path}:${index + 1}`;
+        if (!seen.has(key) && hits[kind].length < KIND_LIMITS[kind]) {
+          seen.add(key);
+          const hit = {
+            kind,
+            path: file.path,
+            line: index + 1,
+            text: truncate(file.lines[index]),
+          };
+          if (file.lineVersions?.[index]) hit.version = file.lineVersions[index];
+          hits[kind].push(hit);
+        }
+        break;
+      }
+    }
+  }
+
+  return {
+    hits,
+    matchedSignals: feature.signals.filter((signal) => matchedSignals.has(signal)),
+    unmatchedSignals: feature.signals.filter((signal) => !matchedSignals.has(signal)),
+  };
+}
+
+function walkFiles(root, dir, extensions, out) {
+  const full = join(root, dir);
+  if (!existsSync(full)) return;
+  for (const entry of readdirSync(full, { withFileTypes: true })) {
+    const child = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkFiles(root, child, extensions, out);
+    } else if (entry.isFile() && extensions.has(entry.name.split(".").pop())) {
+      out.push(child.replaceAll("\\", "/"));
+    }
+  }
+}
+
+export function parseChangelogVersions(lines) {
+  let current = null;
+  return lines.map((line) => {
+    const heading = line.match(/^##\s+(v?\d+\.\d+\.\d+\S*)/);
+    if (heading) current = heading[1];
+    return current;
+  });
+}
+
+function loadCorpus(repoDir) {
+  const changelogRelative = "Changelog.mdwn";
+  const changelogText = readFileSync(join(repoDir, changelogRelative), "utf8");
+  const changelogLines = changelogText.split(/\r?\n/);
+  const changelogVersions = parseChangelogVersions(changelogLines);
+
+  const docPaths = [];
+  walkFiles(repoDir, "doc", new Set(["tex", "rst", "md"]), docPaths);
+  walkFiles(repoDir, "Documentation", new Set(["tex", "rst", "md"]), docPaths);
+  for (const extra of ["bcachefs.8", "README.md"]) {
+    if (existsSync(join(repoDir, extra))) docPaths.push(extra);
+  }
+  docPaths.sort();
+
+  const sourcePaths = [];
+  walkFiles(repoDir, "fs", new Set(["rs"]), sourcePaths);
+  walkFiles(repoDir, "src", new Set(["rs"]), sourcePaths);
+  sourcePaths.sort();
+
+  return {
+    changelog: [makeFile(changelogRelative, changelogText, changelogVersions)],
+    docs: docPaths.map((path) => makeFile(path, readFileSync(join(repoDir, path), "utf8"))),
+    source: sourcePaths.map((path) => makeFile(path, readFileSync(join(repoDir, path), "utf8"))),
+  };
+}
+
+function git(repoDir, args) {
+  const result = spawnSync("git", ["-C", repoDir, ...args], { encoding: "utf8" });
+  if (result.status !== 0) {
+    throw new Error(`git ${args.join(" ")} failed: ${result.stderr.trim()}`);
+  }
+  return result.stdout.trim();
+}
+
+function ensureRepo(repoDir, repoUrl, ref) {
+  const gitDir = join(repoDir, ".git");
+  if (existsSync(gitDir)) return;
+  if (existsSync(repoDir) && readdirSync(repoDir).length > 0) {
+    throw new Error(`${repoDir} exists but is not a git checkout; pass --repo <checkout>`);
+  }
+  const existed = existsSync(repoDir);
+  mkdirSync(repoDir, { recursive: true });
+  console.log(`Cloning ${repoUrl} (${ref}) into ${repoDir}...`);
+  const result = spawnSync(
+    "git",
+    [
+      "-c",
+      "advice.detachedHead=false",
+      "clone",
+      "--quiet",
+      "--depth",
+      "1",
+      "--branch",
+      ref,
+      "--single-branch",
+      repoUrl,
+      repoDir,
+    ],
+    { stdio: "inherit" },
+  );
+  if (result.status !== 0) {
+    if (!existed) rmSync(repoDir, { recursive: true, force: true });
+    throw new Error(`git clone failed for ref ${ref}`);
+  }
+}
+
+function formatChangelogHeadings(text) {
+  const versions = [];
+  for (const line of text.split(/\r?\n/)) {
+    const match = line.match(/^##\s+(v?\d+\.\d+\.\d+\S*)(?:\s+-\s+(.*))?$/);
+    if (match) versions.push({ version: match[1], detail: match[2] ?? "" });
+    if (versions.length >= 8) break;
+  }
+  return versions;
+}
+
+export function buildEvidence(data, repoDir) {
+  const corpus = loadCorpus(repoDir);
+  const commit = git(repoDir, ["rev-parse", "HEAD"]);
+  const commitDate = git(repoDir, ["log", "-1", "--format=%cs"]);
+  const dirty = git(repoDir, ["status", "--porcelain"]).length > 0;
+  const warnings = [];
+
+  if (commit !== data.meta.source.commit) {
+    warnings.push(
+      `Inspected commit ${commit} differs from baseline ${data.meta.source.ref} (${data.meta.source.commit}).`,
+    );
+  }
+  if (dirty) warnings.push("Inspected checkout has uncommitted changes.");
+
+  const changelogHeadings = formatChangelogHeadings(
+    readFileSync(join(repoDir, "Changelog.mdwn"), "utf8"),
+  );
+  const baselineVersion = data.meta.baseline.version;
+  const baselineIndex = changelogHeadings.findIndex(
+    (heading) => heading.version.replace(/^v/, "") === baselineVersion,
+  );
+  const headingsSinceBaseline =
+    baselineIndex === -1 ? changelogHeadings : changelogHeadings.slice(0, baselineIndex);
+
+  const features = data.features.map((feature) => {
+    const evidence = collectFeatureEvidence(feature, corpus);
+    return {
+      id: feature.id,
+      name: feature.name,
+      category: feature.category,
+      current: {
+        status: feature.status,
+        milestone: feature.milestone,
+        notes: feature.notes,
+        sources: feature.sources,
+        verified: feature.verified,
+      },
+      ...evidence,
+    };
+  });
+
+  return {
+    generatedAt: new Date().toISOString(),
+    baseline: {
+      name: data.meta.baseline.name,
+      version: baselineVersion,
+      released: data.meta.baseline.released,
+      sourceRef: data.meta.source.ref,
+      sourceCommit: data.meta.source.commit,
+    },
+    statuses: data.meta.statuses,
+    inspected: {
+      repo: repoDir,
+      commit,
+      commitDate,
+      dirty,
+      changelogHeadings,
+      headingsSinceBaseline,
+    },
+    warnings,
+    corpus: {
+      changelogFiles: corpus.changelog.length,
+      docFiles: corpus.docs.length,
+      sourceFiles: corpus.source.length,
+    },
+    features,
+  };
+}
+
+function parseArgs(argv) {
+  const options = {
+    ref: "master",
+    repo: null,
+    outDir: null,
+  };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === "--repo") options.repo = argv[++index];
+    else if (arg === "--ref") options.ref = argv[++index];
+    else if (arg === "--out") options.outDir = argv[++index];
+    else throw new Error(`Unknown argument: ${arg}`);
+  }
+  return options;
+}
+
+function refSlug(ref) {
+  return ref.replace(/[^a-zA-Z0-9._-]/g, "_");
+}
+
+function main() {
+  const projectRoot = fileURLToPath(new URL("..", import.meta.url));
+  const dataPath = join(projectRoot, "data", "status.json");
+  const promptPath = join(projectRoot, "prompts", "status-review.md");
+  const data = JSON.parse(readFileSync(dataPath, "utf8"));
+  const errors = validateStatusData(data);
+  if (errors.length > 0) {
+    console.error("Invalid data/status.json; fix validation errors before collecting evidence.");
+    for (const error of errors) console.error(` - ${error}`);
+    process.exit(1);
+  }
+
+  const options = parseArgs(process.argv.slice(2));
+  let repoDir;
+  if (options.repo) {
+    repoDir = resolve(options.repo);
+    if (!existsSync(join(repoDir, ".git"))) {
+      throw new Error(`--repo ${repoDir} is not a git checkout`);
+    }
+  } else {
+    repoDir = join(projectRoot, ".cache", `bcachefs-tools-${refSlug(options.ref)}`);
+    ensureRepo(repoDir, data.meta.source.repo, options.ref);
+  }
+  const outDir = options.outDir ? resolve(options.outDir) : join(projectRoot, "reports");
+
+  const evidence = buildEvidence(data, repoDir);
+  const prompt = readFileSync(promptPath, "utf8");
+
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "evidence.json"), `${JSON.stringify(evidence, null, 2)}\n`);
+  const reviewDocument = `${prompt.trim()}\n\n## Evidence input\n\n\`\`\`json\n${JSON.stringify(evidence, null, 2)}\n\`\`\`\n`;
+  writeFileSync(join(outDir, "ai-review.md"), reviewDocument);
+
+  const unmatched = evidence.features
+    .filter((feature) => feature.current.status !== "not-implemented")
+    .flatMap((feature) => feature.unmatchedSignals.map((signal) => `${feature.id}: ${signal}`));
+  const displayPath = (path) => (path.startsWith(projectRoot) ? relative(projectRoot, path) : path);
+  console.log(`Wrote ${displayPath(join(outDir, "evidence.json"))}`);
+  console.log(`Wrote ${displayPath(join(outDir, "ai-review.md"))}`);
+  console.log(
+    `Inspected ${evidence.inspected.commit.slice(0, 7)} (${evidence.inspected.commitDate}) against baseline ${data.meta.source.ref}; ${evidence.features.length} features.`,
+  );
+  for (const warning of evidence.warnings) console.warn(`Warning: ${warning}`);
+  if (unmatched.length > 0) {
+    console.warn(`Signals without hits (${unmatched.length}): ${unmatched.join("; ")}`);
+  }
+  if (evidence.inspected.headingsSinceBaseline.length > 0) {
+    console.warn(
+      `Changelog entries newer than baseline: ${evidence.inspected.headingsSinceBaseline
+        .map((entry) => entry.version)
+        .join(", ")}`,
+    );
+  }
+}
+
+if (import.meta.main) {
+  try {
+    main();
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    process.exit(1);
+  }
+}

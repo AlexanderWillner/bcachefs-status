@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: bcachefs website and documentation
+    url: https://bcachefs.org/
+    about: Installation, usage and documentation for the bcachefs filesystem.
+  - name: bcachefs-tools issues
+    url: https://github.com/koverstreet/bcachefs-tools/issues
+    about: Report bugs in bcachefs itself upstream, not in this status page repository.

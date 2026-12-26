@@ -1,0 +1,34 @@
+{
+  "name": "bcachefs-status",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Feature status reference for the bcachefs filesystem",
+  "homepage": "https://bcachefs-status.pages.dev/",
+  "bugs": {
+    "url": "https://github.com/AlexanderWillner/bcachefs-status/issues"
+  },
+  "license": "GPL-2.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlexanderWillner/bcachefs-status.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.mjs",
+    "dev": "bun scripts/serve.mjs",
+    "validate": "bun scripts/validate-data.mjs",
+    "test": "bun test",
+    "evidence": "bun scripts/collect-evidence.mjs",
+    "drift": "bun scripts/drift-report.mjs",
+    "lighthouse": "bun scripts/lighthouse.mjs",
+    "lint": "oxlint .",
+    "format": "oxfmt --check .",
+    "format:write": "oxfmt ."
+  },
+  "devDependencies": {
+    "lighthouse": "13.9.1",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0"
+  },
+  "packageManager": "bun@1.5.0"
+}

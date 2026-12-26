@@ -1,0 +1,11 @@
+.DS_Store
+.env.local
+.pi-lens
+.playwright-mcp
+node_modules/
+dist/
+.cache/
+reports/
+.taste-skill/
+.wrangler/
+MEMORY.md

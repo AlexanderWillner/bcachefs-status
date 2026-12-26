@@ -1,0 +1,145 @@
+# Maintaining feature status
+
+This document describes how status data is stored, updated by hand, and reviewed with AI-assisted evidence collection.
+
+## Principle
+
+There is one source of truth: `data/status.json`. The page (`dist/index.html`) is generated from it and must not be edited by hand. Updates are split into two separate activities:
+
+1. **Deterministic collection:** schema validation, signal-based evidence extraction and static site build.
+2. **Judgement:** a human or an AI proposes status/notes changes from cited evidence. A human accepts or rejects them and commits the data change.
+
+AI never writes directly to `data/status.json` in this workflow. It receives evidence and returns proposals; the maintainer applies accepted proposals.
+
+## Data model
+
+Top level:
+
+- `meta.baseline`: the release the table describes (`name`, `version`, ISO `released` date).
+- `meta.updated`: ISO date of the last data review.
+- `meta.source`: upstream repository URL, release `ref` (tag) and exact 40-character `commit`.
+- `meta.statuses`: ordered status definitions. Exactly these four ids are required: `stable`, `caveats`, `in-progress`, `not-implemented`. Their labels and definitions render in the summary, legend and filters.
+- `meta.categories`: ordered category ids and display names.
+- `meta.facts`: short project facts shown beside the reference release.
+- `meta.links`: primary source links used by the method section.
+- `features`: ordered rows. Each row has:
+  - `id`: stable slug.
+  - `name`: short feature name.
+  - `category`: one of `meta.categories[].id`.
+  - `status`: one of `meta.statuses[].id`.
+  - `milestone`: short "since" value (`Core`, `1.37`, `1.40`, `Master only`, `Not yet`).
+  - `notes`: concise behaviour, limits and caveats (maximum 520 characters, backticks render as inline code).
+  - `sources`: non-empty list of `{ label, url }` references.
+  - `signals`: non-empty list of search terms used by the evidence collector. Include option names, command names, subsystem terms and changelog phrases.
+  - `verified`: ISO date when this row was last checked.
+
+Validation rules live in `scripts/validate-data.mjs` and run before every build.
+
+## Manual update
+
+Use this when you already know the change, or when applying accepted proposals.
+
+1. Edit `data/status.json`.
+   - Give the factual change a primary source in `sources`.
+   - Adjust `signals` if you added a feature or renamed an option.
+   - Update the row's `verified` date and `meta.updated`.
+   - For a new reference release, update `meta.baseline` and `meta.source.ref` + `meta.source.commit`.
+2. Update `CHANGELOG.md` under `[Unreleased]`.
+3. Run `just check` and `just lighthouse`.
+   - `validate` checks the data schema, dates, links, categories and uniqueness.
+   - `test` runs Bun tests.
+   - `lint` / `format` check tooling.
+   - `build` regenerates `dist/index.html`; the build also fails on invalid data.
+   - `lighthouse` audits light and dark themes with thresholds.
+4. Review `dist/index.html` in a browser at desktop and mobile widths (`just dev`).
+5. Commit `data/status.json` together with any changed inputs; do not commit `dist/` (generated).
+   Pushing to `main` runs CI and deploys automatically after checks pass.
+
+## AI-assisted review
+
+The goal is a periodic or release-time review that notices documentation and source changes, without letting a model silently rewrite statuses.
+
+### 1. Collect evidence
+
+```sh
+just evidence
+# or, against a specific checkout / ref:
+bun scripts/collect-evidence.mjs --repo ../bcachefs-tools
+bun scripts/collect-evidence.mjs --ref v1.40.2
+```
+
+The collector:
+
+- Clones `https://github.com/koverstreet/bcachefs-tools.git` at the requested ref (default `master`) into `.cache/bcachefs-tools-<ref>` if that cache does not exist. Existing checkouts are used as-is; delete the matching cache directory to refresh, or pass `--repo <path>` for your own checkout.
+- Records the inspected commit and compares it with `meta.source.commit`.
+- Reads `Changelog.mdwn`, the manual and docs under `doc/` and `Documentation/`, `bcachefs.8`, `README.md`, and `src/**/*.rs` + `fs/**/*.rs`.
+- Matches every feature's `signals` and keeps up to 4 changelog hits, 2 docs hits and 3 source hits per feature, with `path:line` and changelog version headings.
+- Reports unmatched signals as "unverified", never as proof of absence.
+- Writes `reports/evidence.json`, `reports/ai-review.md` (prompt plus embedded evidence) and `reports/drift.md` when summarized with `just drift` (`bun run drift`).
+- Warns when the inspected commit differs from baseline or when changelog headings newer than the baseline exist.
+
+Useful triggers: after every release tag, after notable changelog merges, and on a scheduled cadence. The scheduled GitHub workflow (`Upstream status review`) runs weekly on Mondays, uploads the reports artifact and opens an issue when changelog headings newer than the reference release appear. It does not change data automatically.
+
+### 2. Run the AI review
+
+Send the contents of `reports/ai-review.md` to an AI agent or model that can also read the inspected repository (an agent with shell/read tooling is ideal; a plain model can work from the embedded evidence). The prompt in `prompts/status-review.md` enforces:
+
+- Only the four allowed statuses.
+- Baseline release versus unreleased `master` separation.
+- Citation required for every proposal (`path:line` or changelog version).
+- No wording churn for style alone.
+- JSON-only output with `proposals`, `newFeatureCandidates` and `questionsForMaintainer`.
+
+Example with a CLI agent that reads the repository:
+
+```sh
+pi -p "$(cat reports/ai-review.md)"
+```
+
+### 3. Review and apply
+
+Treat the AI output as a pull request proposal, not as truth.
+
+1. Open every cited line or changelog entry.
+2. Reject claims without real evidence or with wrong baseline attribution.
+3. Edit `data/status.json` manually with the accepted changes.
+4. Update `meta.updated` and each changed feature's `verified` date.
+5. Run `just check` and `just lighthouse`; inspect the diff and browser preview.
+6. Commit the data change (and any script/prompt changes) separately from generated reports.
+
+## Repository automation
+
+- `.github/workflows/ci.yml` runs validation, tests, lint, formatting, build and Lighthouse (light and dark) for pushes and pull requests.
+- After the checks pass on `main`, the same workflow deploys `dist/` to Cloudflare Pages. Repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+- `.github/workflows/status-review.yml` runs weekly and on manual dispatch. It collects evidence from upstream `master`, uploads `reports/` as an artifact, and opens a `Status review: bcachefs-tools vX.Y.Z` issue once per new changelog heading set. Use the artifact's `ai-review.md` for the manual/AI review step.
+- Dependabot checks Bun dependencies and GitHub Actions weekly.
+- Deployment is a separate job requiring both `check` and `lighthouse`; local builds never deploy.
+
+## Release checklist
+
+When a new `bcachefs-tools` release is tagged:
+
+1. Resolve the tag commit: `git ls-remote https://github.com/koverstreet/bcachefs-tools.git 'refs/tags/vX.Y.Z^{}'` or `git rev-parse 'vX.Y.Z^{commit}'` in a checkout.
+2. Update in `data/status.json`:
+   - `meta.baseline.version` and `meta.baseline.released`
+   - `meta.source.ref` and `meta.source.commit`
+   - `meta.updated`
+3. Run evidence collection against the tag and against fresh `master`:
+   ```sh
+   bun scripts/collect-evidence.mjs --ref vX.Y.Z
+   bun scripts/collect-evidence.mjs
+   ```
+   Each ref gets its own `.cache/bcachefs-tools-<ref>` clone, so remove that cache directory when you need a clean fetch.
+4. Update rows from the changelog and manual for the release; mark unreleased master-only work as `in-progress` with `Master only` in `milestone` and a note saying it is not in the baseline.
+5. Update `CHANGELOG.md` under `[Unreleased]`, run `just check` and `just lighthouse`, preview on desktop and mobile, and open a pull request.
+
+## Guardrails
+
+- Do not let an AI agent directly modify `data/status.json` or commit without review.
+- Do not treat missing search hits (`unmatchedSignals`) as a negative status signal; absence of evidence is not evidence of absence.
+- Keep `sources` pointing to upstream primary sources (manual, changelog tag URLs, official docs) rather than secondary write-ups.
+- When the manual and changelog disagree, prefer the release changelog and source. Known example: the manual and man page can lag behind the 1.40 erasure-coding parity changes.
+- Official wiki pages (`bcachefs.org/FAQ/`, `Roadmap/`, `Wishlist/`) are not part of the `bcachefs-tools` repository and are not scanned by the collector. Check them manually when reviewing roadmap, wishlist or FAQ-backed rows.
+- Do not include secrets or non-public data; the evidence reports and static site are public artifacts.
+- Keep `.cache/`, `reports/`, `dist/` and local `MEMORY.md` untracked via `.gitignore`.
+- Never put deployment tokens in source or logs; use GitHub Actions secrets.

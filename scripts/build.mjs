@@ -1,0 +1,211 @@
+#!/usr/bin/env bun
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { countByStatus, normalizeText, STATUS_IDS } from "../assets/status-core.js";
+import { validateStatusData } from "./validate-data.mjs";
+
+const projectRoot = fileURLToPath(new URL("..", import.meta.url));
+const dataPath = join(projectRoot, "data", "status.json");
+const templatePath = join(projectRoot, "src", "page.html");
+const distDir = join(projectRoot, "dist");
+
+export function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function inlineMarkup(value) {
+  return escapeHtml(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+export function formatLongDate(isoDate) {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+function renderLinkList(links) {
+  return links
+    .map(({ label, url }) => `<li><a href="${escapeHtml(url)}">${escapeHtml(label)}</a></li>`)
+    .join("");
+}
+
+function renderFacts(meta) {
+  const rows = meta.facts.map(({ label, value, url }) => {
+    const content = url
+      ? `<a href="${escapeHtml(url)}">${escapeHtml(value)}</a>`
+      : escapeHtml(value);
+    return `<div><dt>${escapeHtml(label)}</dt><dd>${content}</dd></div>`;
+  });
+  rows.push(
+    `<div><dt>Verified</dt><dd><time datetime="${escapeHtml(meta.updated)}">${escapeHtml(formatLongDate(meta.updated))}</time></dd></div>`,
+  );
+  return rows.join("\n            ");
+}
+
+function renderLegend(meta) {
+  return meta.statuses
+    .map(
+      (status) => `<div class="legend-item">
+            <dt><span class="status" data-status="${escapeHtml(status.id)}"><span class="status-dot" aria-hidden="true"></span>${escapeHtml(status.label)}</span></dt>
+            <dd>${escapeHtml(status.definition)}</dd>
+          </div>`,
+    )
+    .join("\n          ");
+}
+
+function renderFilterButtons(meta) {
+  const buttons = [
+    `<button type="button" class="filter-button" data-status-filter="all" aria-pressed="true">All</button>`,
+  ];
+  for (const status of meta.statuses) {
+    buttons.push(
+      `<button type="button" class="filter-button" data-status-filter="${escapeHtml(status.id)}" aria-pressed="false"><span class="status-dot" data-status="${escapeHtml(status.id)}" aria-hidden="true"></span>${escapeHtml(status.label)}</button>`,
+    );
+  }
+  return buttons.join("");
+}
+
+function renderStats(features, meta) {
+  const counts = countByStatus(features, STATUS_IDS);
+  const items = [
+    `<li><strong class="summary-value">${features.length}</strong><span class="summary-label">Features tracked</span></li>`,
+  ];
+  for (const status of meta.statuses) {
+    items.push(
+      `<li><strong class="summary-value">${counts[status.id] ?? 0}</strong><span class="summary-label"><span class="status-dot" data-status="${escapeHtml(status.id)}" aria-hidden="true"></span><span class="summary-label-text">${escapeHtml(status.label)}</span></span></li>`,
+    );
+  }
+  return items.join("\n          ");
+}
+
+function renderSources(feature) {
+  const links = feature.sources
+    .map(({ label, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`)
+    .join('<span class="source-sep" aria-hidden="true">·</span>');
+  return `<p class="row-sources"><span class="sources-label">Sources</span>${links}</p>`;
+}
+
+function renderGroups(data) {
+  const statusLabels = new Map(data.meta.statuses.map((s) => [s.id, s.label]));
+  const categoryNames = new Map(data.meta.categories.map((c) => [c.id, c.name]));
+
+  return data.meta.categories
+    .map((category) => {
+      const features = data.features.filter((feature) => feature.category === category.id);
+      if (features.length === 0) return "";
+      const rows = features
+        .map((feature) => {
+          const statusLabel = statusLabels.get(feature.status);
+          const searchText = normalizeText(
+            [
+              categoryNames.get(feature.category),
+              feature.name,
+              statusLabel,
+              feature.milestone,
+              feature.notes,
+              ...feature.sources.map((source) => source.label),
+              ...feature.signals,
+            ].join(" "),
+          );
+          return `<tr id="feature-${escapeHtml(feature.id)}" data-feature-row data-status="${escapeHtml(feature.status)}" data-category="${escapeHtml(feature.category)}" data-search="${escapeHtml(searchText)}">
+              <th scope="row"><span class="feature-name">${inlineMarkup(feature.name)}</span></th>
+              <td class="cell-status" data-label="Status"><span class="status" data-status="${escapeHtml(feature.status)}"><span class="status-dot" aria-hidden="true"></span><span class="status-label">${escapeHtml(statusLabel)}</span></span></td>
+              <td class="cell-since" data-label="Since"><span class="milestone">${escapeHtml(feature.milestone)}</span></td>
+              <td class="cell-notes" data-label="Notes">
+                <p class="note">${inlineMarkup(feature.notes)}</p>
+                ${renderSources(feature)}
+              </td>
+            </tr>`;
+        })
+        .join("\n            ");
+
+      return `<section class="feature-group" id="category-${escapeHtml(category.id)}" data-category-section>
+        <h3 class="group-title" id="category-${escapeHtml(category.id)}-title">${escapeHtml(category.name)}</h3>
+        <div class="table-shell">
+          <table class="feature-table">
+            <caption class="visually-hidden">${escapeHtml(category.name)} feature status</caption>
+            <colgroup>
+              <col class="col-feature">
+              <col class="col-status">
+              <col class="col-since">
+              <col class="col-notes">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col">Status</th>
+                <th scope="col">Since</th>
+                <th scope="col">Notes &amp; limits</th>
+              </tr>
+            </thead>
+            <tbody>
+            ${rows}
+            </tbody>
+          </table>
+        </div>
+      </section>`;
+    })
+    .filter(Boolean)
+    .join("\n\n        ");
+}
+
+export function renderPage(data, template) {
+  const { meta, features } = data;
+  const replacements = {
+    VERSION: escapeHtml(meta.baseline.version),
+    RELEASED: escapeHtml(formatLongDate(meta.baseline.released)),
+    RELEASED_ISO: escapeHtml(meta.baseline.released),
+    UPDATED: escapeHtml(formatLongDate(meta.updated)),
+    UPDATED_ISO: escapeHtml(meta.updated),
+    COMMIT_SHORT: escapeHtml(meta.source.commit.slice(0, 7)),
+    TOTAL: String(features.length),
+    FACTS: renderFacts(meta),
+    STATS: renderStats(features, meta),
+    LEGEND: renderLegend(meta),
+    FILTER_BUTTONS: renderFilterButtons(meta),
+    GROUPS: renderGroups(data),
+    LINKS: renderLinkList(meta.links),
+  };
+
+  let html = template;
+  for (const [key, value] of Object.entries(replacements)) {
+    html = html.replaceAll(`{{${key}}}`, value);
+  }
+  const unreplaced = html.match(/\{\{[A-Z_]+\}\}/g);
+  if (unreplaced)
+    throw new Error(`Unreplaced template tokens: ${[...new Set(unreplaced)].join(", ")}`);
+  return html;
+}
+
+function build() {
+  const data = JSON.parse(readFileSync(dataPath, "utf8"));
+  const errors = validateStatusData(data);
+  if (errors.length > 0) {
+    console.error("Cannot build: invalid data/status.json");
+    for (const error of errors) console.error(` - ${error}`);
+    process.exit(1);
+  }
+
+  const html = renderPage(data, readFileSync(templatePath, "utf8"));
+
+  rmSync(distDir, { recursive: true, force: true });
+  mkdirSync(distDir, { recursive: true });
+  cpSync(join(projectRoot, "assets"), join(distDir, "assets"), { recursive: true });
+  cpSync(join(projectRoot, "public"), distDir, { recursive: true });
+  writeFileSync(join(distDir, "index.html"), html);
+
+  console.log(
+    `Built dist/index.html from data/status.json (${data.features.length} features, baseline ${data.meta.baseline.version})`,
+  );
+}
+
+if (import.meta.main) build();

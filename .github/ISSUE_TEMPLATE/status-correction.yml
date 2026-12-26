@@ -1,0 +1,49 @@
+name: Status correction
+description: Report an outdated, missing or incorrect feature status entry.
+title: "Status: "
+labels: ["status-data"]
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Feature or row
+      description: Which feature or section does this concern?
+      placeholder: "e.g. Erasure coding, encryption, snapshots"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What the page currently says
+      description: Quote the status, milestone or note that is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What it should say
+      description: Describe the correct status, milestone or wording.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Primary evidence
+      description: Link the changelog entry, manual section, source file or command output. Secondary summaries are not enough.
+      placeholder: "https://github.com/koverstreet/bcachefs-tools/blob/...\nManual section ..."
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Checked against bcachefs-tools version
+      placeholder: "1.40.2"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Stale documentation, master-only work, screenshots or related issues.
+    validations:
+      required: false

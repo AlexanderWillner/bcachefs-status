@@ -1,0 +1,47 @@
+name: Site issue
+description: Report a layout, accessibility, theme, performance or automation problem with the page.
+title: "Site: "
+labels: ["site"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - Accessibility
+        - Light or dark theme
+        - Layout or mobile view
+        - Broken link or source
+        - Performance or Lighthouse
+        - Build, CI or deployment
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: Describe the problem and where you saw it.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open ...\n2. Select ...\n3. See ..."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and viewport
+      placeholder: "Firefox 140, 390 px wide, dark theme"
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Screenshots, console output or CI run links without secrets.
+    validations:
+      required: false

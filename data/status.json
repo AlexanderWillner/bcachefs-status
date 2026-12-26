@@ -1,0 +1,949 @@
+{
+  "meta": {
+    "project": "bcachefs",
+    "baseline": {
+      "name": "bcachefs-tools",
+      "version": "1.40.2",
+      "released": "2026-12-15"
+    },
+    "updated": "2026-12-26",
+    "source": {
+      "repo": "https://github.com/koverstreet/bcachefs-tools",
+      "ref": "v1.40.2",
+      "commit": "66f0d4964a367d006e91e6a592eef4785eec3de5"
+    },
+    "statuses": [
+      {
+        "id": "stable",
+        "label": "Stable",
+        "definition": "Documented and supported for general use, with no material completeness gap noted in the reference release."
+      },
+      {
+        "id": "caveats",
+        "label": "Caveats",
+        "definition": "Available and supported, but with documented constraints or behavioural limits that shape how it can be used."
+      },
+      {
+        "id": "in-progress",
+        "label": "In progress",
+        "definition": "Partially implemented or unreleased work under way; do not rely on it being complete yet."
+      },
+      {
+        "id": "not-implemented",
+        "label": "Not implemented",
+        "definition": "Not available in the reference release: planned on the roadmap, on the wishlist, or explicitly unsupported."
+      }
+    ],
+    "categories": [
+      {
+        "id": "data",
+        "name": "Data & integrity"
+      },
+      {
+        "id": "snapshots",
+        "name": "Subvolumes & snapshots"
+      },
+      {
+        "id": "devices",
+        "name": "Multi-device & resilience"
+      },
+      {
+        "id": "recovery",
+        "name": "Operations & recovery"
+      },
+      {
+        "id": "compat",
+        "name": "Compatibility & migration"
+      },
+      {
+        "id": "roadmap",
+        "name": "Not implemented & planned"
+      }
+    ],
+    "facts": [
+      {
+        "label": "Project status",
+        "value": "Stable for production use",
+        "url": "https://bcachefs.org/FAQ/"
+      },
+      {
+        "label": "Distribution",
+        "value": "DKMS module, Linux 6.16+",
+        "url": "https://bcachefs.org/GettingStarted/"
+      },
+      {
+        "label": "Mainline kernel",
+        "value": "Out-of-tree since Linux 6.18",
+        "url": "https://bcachefs.org/"
+      }
+    ],
+    "links": [
+      {
+        "label": "bcachefs.org",
+        "url": "https://bcachefs.org/"
+      },
+      {
+        "label": "Principles of Operation",
+        "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+      },
+      {
+        "label": "Changelog v1.40.2",
+        "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/Changelog.mdwn"
+      },
+      {
+        "label": "FAQ",
+        "url": "https://bcachefs.org/FAQ/"
+      },
+      {
+        "label": "Roadmap",
+        "url": "https://bcachefs.org/Roadmap/"
+      },
+      {
+        "label": "Wishlist",
+        "url": "https://bcachefs.org/Wishlist/"
+      },
+      {
+        "label": "Documentation",
+        "url": "https://bcachefs-docs.readthedocs.io/en/latest/"
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "cow",
+      "name": "Copy-on-write (COW)",
+      "category": "data",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Metadata and data updates go to new locations instead of overwriting in place. Old extents stay intact for snapshots, crash recovery and checksum-verified repair.",
+      "sources": [
+        {
+          "label": "bcachefs.org",
+          "url": "https://bcachefs.org/"
+        },
+        {
+          "label": "Manual §1",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["copy on write", "copy-on-write", "COW filesystem"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "checksums",
+      "name": "Data & metadata checksums",
+      "category": "data",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "CRC32C by default, with `crc64` and `xxhash` selectable. Inline data carries its own checksums since on-disk format 1.40; nocow data is never checksummed.",
+      "sources": [
+        {
+          "label": "Manual §2.1.1",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Changelog 1.40.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["checksum", "crc32c", "inline_data_csum"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "inline-data",
+      "name": "Inline data extents",
+      "category": "data",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Controlled by `inline_data` (on by default); the end of a file smaller than `min(blocksize / 2, 1024)` bytes is stored inline as an inline data extent. Format 1.40 adds checksums, scrub verification and poisoning on failure.",
+      "sources": [
+        {
+          "label": "Manual §9.1.7",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Docs: Inline data extents",
+          "url": "https://bcachefs-docs.readthedocs.io/en/latest/feat-inlineextents.html"
+        },
+        {
+          "label": "Changelog 1.40.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["inline data", "inline_data", "inline_data_csum"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "compression",
+      "name": "Compression",
+      "category": "data",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "LZ4, Zstandard and gzip at extent granularity, with optional level and background recompression via `background_compression`. XZ is not supported.",
+      "sources": [
+        {
+          "label": "Manual §2.1.3",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Compression",
+          "url": "https://bcachefs.org/Compression/"
+        },
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["compression", "background_compression", "zstd", "lz4"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "encryption",
+      "name": "Encryption",
+      "category": "data",
+      "status": "caveats",
+      "milestone": "Core",
+      "notes": "Filesystem-wide ChaCha20 / Poly1305 with per-pointer nonces and MACs; enabled only at format time, with the key held in the kernel keyring. Passphrase changes rewrap the master key only; no key rotation or multi-passphrase support. Nocow data is stored unencrypted, and external snapshots must never be mounted read-write.",
+      "sources": [
+        {
+          "label": "Manual §2.1.2",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Manual §2.1.2.1",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["encryption", "ChaCha20", "Poly1305", "wide_macs"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "nocow",
+      "name": "Nocow mode",
+      "category": "data",
+      "status": "caveats",
+      "milestone": "Core",
+      "notes": "Per-file or per-directory in-place writes. Nocow data is not checksummed, compressed or encrypted, cannot be verified by scrub, and cannot be rolled back by journal rewind; shared extents still COW.",
+      "sources": [
+        {
+          "label": "Manual §2.1.4",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Manual §5.4.3",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["nocow", "in-place", "Nocow"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "reflink",
+      "name": "Reflinks (FICLONE)",
+      "category": "data",
+      "status": "caveats",
+      "milestone": "Core",
+      "notes": "Shared extent clones via `cp --reflink` or `FICLONE`. Once indirect, an extent stays indirect and reads take a second btree lookup; only source-file IO options propagate to shared extents.",
+      "sources": [
+        {
+          "label": "Manual §2.3",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Changelog 1.37.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["reflink", "FICLONE", "MAY_UPDATE_OPTIONS"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "xattrs-acls",
+      "name": "Extended attributes & POSIX ACLs",
+      "category": "data",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Extended attributes and POSIX ACLs are supported. `format --source` and `migrate` copy ACLs; an xattr too large for a bcachefs key is skipped and named instead of failing.",
+      "sources": [
+        {
+          "label": "bcachefs.org",
+          "url": "https://bcachefs.org/"
+        },
+        {
+          "label": "Changelog 1.40.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["xattr", "ACL", "Extended attributes"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "quotas",
+      "name": "Quotas (user, group, project)",
+      "category": "data",
+      "status": "caveats",
+      "milestone": "Core",
+      "notes": "Conventional user, group and project quotas; project IDs inherit through directories. Writes to snapshot subvolumes bypass quota enforcement, and accounting resolves inodes through the master subvolume.",
+      "sources": [
+        {
+          "label": "Manual §2.5",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["quota", "project ID", "quota_reserve"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "subvolumes",
+      "name": "Subvolumes",
+      "category": "snapshots",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Independent directory trees; create and delete subvolumes with `bcachefs subvolume`. `subvolume list` and `list-snapshots` arrived in 1.37.",
+      "sources": [
+        {
+          "label": "Manual §2.4",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Changelog 1.37.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["subvolume", "subvolume list", "list-snapshots"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "snapshots",
+      "name": "Snapshots",
+      "category": "snapshots",
+      "status": "caveats",
+      "milestone": "Core",
+      "notes": "Key-versioned snapshots are writable by default and can be snapshotted again; `-r` makes read-only snapshots. Very cheap to create, limited mainly by disk space. Recursive snapshot creation is still unimplemented.",
+      "sources": [
+        {
+          "label": "Manual §2.4",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Changelog 1.39.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["snapshot", "snapshots", "snapshot_tree"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "multi-device",
+      "name": "Multi-device pools",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Devices may differ in size and speed. The allocator stripes by free space so devices fill evenly, and sends reads to the currently fastest device.",
+      "sources": [
+        {
+          "label": "Manual §2.2",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["multiple devices", "device sizes", "multi-device"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "replication",
+      "name": "Replication (RAID1-style)",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Per-extent replication via `data_replicas` and `metadata_replicas`, with no fixed RAID layout. A bad replica is repaired from a good one on read; reconcile adjusts existing data when counts change.",
+      "sources": [
+        {
+          "label": "Manual §2.2.1",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["data_replicas", "metadata_replicas", "replication"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "erasure-coding",
+      "name": "Erasure coding (Reed-Solomon)",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "1.37",
+      "notes": "Data extents can be erasure coded per inode via `erasure_code`; `data_replicas=2` gives one parity block and `data_replicas=3` gives two. Stable since 1.37, with no RAID write hole. Metadata is not erasure coded.",
+      "sources": [
+        {
+          "label": "Manual §2.2.2",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Changelog 1.37.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["erasure cod", "erasure_code", "Reed-Solomon"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "erasure-coding-3-parity",
+      "name": "Erasure coding with 3 parity blocks",
+      "category": "devices",
+      "status": "caveats",
+      "milestone": "1.40",
+      "notes": "`data_replicas=4` adds a third parity block using new SIMD parity kernels, with background stripe repair and reshaping. Requires on-disk format 1.40 and enough devices or failure domains; new in 1.40.",
+      "sources": [
+        {
+          "label": "Changelog 1.40.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["more than two parity", "parity blocks", "stripe repair", "data_replicas"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "failure-domains",
+      "name": "Failure domains",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "1.39",
+      "notes": "Per-device `failure_domain` spreads replicas and erasure-coded stripes across shelves, chassis or racks; `bcachefs fs failure-domains` shows each domain and what losing it would cost. Hard constraint for erasure coding; replicated writes may reuse a domain to meet replica count.",
+      "sources": [
+        {
+          "label": "Changelog 1.39.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.0/Changelog.mdwn"
+        },
+        {
+          "label": "Manual §9.3",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["failure domain", "failure_domain", "failure-domains"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "journal-replicas",
+      "name": "Journal replication",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "1.40",
+      "notes": "`journal_replicas` sets how many journal copies are kept; when left at 0 it follows `metadata_replicas`.",
+      "sources": [
+        {
+          "label": "Changelog 1.40.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["journal_replicas"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "tiered-caching",
+      "name": "Tiered caching & data placement",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "`foreground_target`, `background_target` and `promote_target` plus device labels and `durability` steer placement; target options are best-effort. `durability=0` devices are pure caches and do not satisfy replica counts; per-device `data_allowed` restricts a device to data, btree or journal.",
+      "sources": [
+        {
+          "label": "Manual §2.2.4",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Caching",
+          "url": "https://bcachefs.org/Caching/"
+        }
+      ],
+      "signals": ["foreground_target", "background_target", "promote_target", "durability=0"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "device-management",
+      "name": "Online device management",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Add, remove, evacuate, take online or offline, and resize devices while mounted; `device resize-journal` grows the journal online.",
+      "sources": [
+        {
+          "label": "Manual §4.5",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "bcachefs(8)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/bcachefs.8"
+        }
+      ],
+      "signals": ["device add", "device remove", "device evacuate", "resize-journal"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "degraded-mount",
+      "name": "Degraded mount",
+      "category": "devices",
+      "status": "caveats",
+      "milestone": "Core",
+      "notes": "Mount waits up to `missing_dev_timeout` (30 s) for missing members, then asks with `degraded=ask|no|yes|very`. Anything written while a device is absent has fewer copies; writable degraded mounts also start re-replicating onto remaining devices, which can fill them. Answering read-only avoids writes and catch-up.",
+      "sources": [
+        {
+          "label": "Manual §4.2.4",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Manual §4.2.4.1",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["degraded", "missing_dev_timeout", "degraded mount"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "split-brain",
+      "name": "Split-brain detection",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "1.4",
+      "notes": "Superblock sequence numbers and vector clocks detect independently modified device histories at assembly. `no_splitbrain_check` bypasses the check and is only safe when no writes occurred on the excluded device.",
+      "sources": [
+        {
+          "label": "Manual §2.2.5",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Manual §4.2.5",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["splitbrain", "split brain", "vector clock"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "scrub",
+      "name": "Scrub & read repair",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Scrub walks devices in LBA order, verifies checksums and repairs from replicas or erasure-coding parity. Nocow data has no checksums and cannot be scrubbed.",
+      "sources": [
+        {
+          "label": "Manual §4.6.2",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Manual §5.1",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["scrub", "read repair", "self-healing"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "reconcile",
+      "name": "Reconcile",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Background subsystem that keeps data and metadata matching replication, compression, checksum, erasure-coding and target options. Pending work is tracked on disk; `reconcile wait` blocks until done.",
+      "sources": [
+        {
+          "label": "Manual §4.6.1",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["reconcile", "reconcile wait", "reconcile_pending"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "discard",
+      "name": "Discard / TRIM",
+      "category": "devices",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Enable per device with `--discard` (or disable with `--nodiscard`). Discard reclaims empty buckets, while a small per-device reserve keeps recent discarded data readable for journal rewind.",
+      "sources": [
+        {
+          "label": "bcachefs(8)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/bcachefs.8"
+        },
+        {
+          "label": "Manual §5.4.3",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["discard", "TRIM", "journal_rewind_discard_buffer_percent"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "fsck",
+      "name": "Offline fsck & repair",
+      "category": "recovery",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "Runs in userspace or in-kernel using the same recovery passes; `fsck -n` inspects without writing. Damage is recorded persistently since 1.39, and fsck exits 1 when it repaired errors since 1.40.",
+      "sources": [
+        {
+          "label": "Manual §5.3",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Changelog 1.40.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["fsck", "recovery pass", "check_inodes"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "online-fsck",
+      "name": "Online fsck & background self-healing",
+      "category": "recovery",
+      "status": "in-progress",
+      "milestone": "Core",
+      "notes": "`errors=fix_safe` (default) schedules known-safe repairs online, and read-path checksum errors self-heal from replicas or parity. Full online check-and-repair is still unfinished.",
+      "sources": [
+        {
+          "label": "Manual §5.1",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Manual §5.3",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "bcachefs.org",
+          "url": "https://bcachefs.org/"
+        }
+      ],
+      "signals": ["online fsck", "fix_safe", "PASS_ONLINE"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "journal-rewind",
+      "name": "Journal scrub, rewind & disaster recovery",
+      "category": "recovery",
+      "status": "caveats",
+      "milestone": "1.37",
+      "notes": "Automatic recent-journal scrub and manual `journal_rewind=` restore metadata; `-o nochanges` allows safe inspection. Metadata only: recycled buckets and nocow data cannot be recovered, and rewind depth is bounded by journal size and a best-effort discard reserve.",
+      "sources": [
+        {
+          "label": "Manual §5.4",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Manual §5.4.3",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Changelog 1.37.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["journal_rewind", "journal rewind", "scrub_recent_journal_entries"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "damage-tracking",
+      "name": "Persistent damage tracking",
+      "category": "recovery",
+      "status": "stable",
+      "milestone": "1.39",
+      "notes": "Lost data and read errors are recorded in a btree. `bcachefs damage` lists affected paths, including across snapshot versions.",
+      "sources": [
+        {
+          "label": "Changelog 1.39.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["damage", "damage ls", "damage tracking"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "snapshot-safety",
+      "name": "Snapshot deletion safety",
+      "category": "recovery",
+      "status": "stable",
+      "milestone": "1.39",
+      "notes": "Snapshot deletion now requires agreement between the snapshots and subvolumes btrees and per-snapshot key counts; state fields are enums whose values are far apart so one bit flip cannot make a live snapshot look deletable. Fsck gained substantial snapshot-tree repair.",
+      "sources": [
+        {
+          "label": "Changelog 1.39.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.0/Changelog.mdwn"
+        },
+        {
+          "label": "Changelog 1.40.2",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/Changelog.mdwn"
+        }
+      ],
+      "signals": ["snapshot-inject", "snapshot deletion", "snapshot hardening"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "debugging",
+      "name": "Debugging & introspection",
+      "category": "recovery",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "`show-super`, `list`, `list_journal`, `dump`, `fs top`, sysfs and debugfs, plus the `bcachefs kvdb` btree REPL added in 1.39.",
+      "sources": [
+        {
+          "label": "Manual §8",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Changelog 1.39.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.0/Changelog.mdwn"
+        }
+      ],
+      "signals": ["list_journal", "show-super", "debugfs", "kvdb"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "casefold",
+      "name": "Casefolding",
+      "category": "compat",
+      "status": "caveats",
+      "milestone": "Core",
+      "notes": "Case-insensitive directories via the kernel Unicode subsystem. Only possible on empty directories; both original and folded names are stored; Unicode tables are fixed at 12.1.0.",
+      "sources": [
+        {
+          "label": "Manual §2.7",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["casefold", "casefolded", "CONFIG_UNICODE"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "inodes-32bit",
+      "name": "32-bit inode numbers",
+      "category": "compat",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "The per-directory `inodes_32bit` option helps legacy NFS, 32-bit userspace and Wine/Proton. It disables inode-number sharding below that directory.",
+      "sources": [
+        {
+          "label": "Manual §2.6",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["inodes_32bit", "32-bit inode", "bi_inum"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "migration",
+      "name": "Migration from existing filesystems",
+      "category": "compat",
+      "status": "caveats",
+      "milestone": "Core",
+      "notes": "`bcachefs migrate` converts ext4, XFS and others in place without copying to another device; `migrate-superblock` then adds the standard superblock. Migration from Btrfs is not supported because its FIEMAP does not report device placement.",
+      "sources": [
+        {
+          "label": "Manual §2.8",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "bcachefs(8)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/bcachefs.8"
+        }
+      ],
+      "signals": ["migrate", "migrate-superblock", "FIEMAP"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "images",
+      "name": "Filesystem images",
+      "category": "compat",
+      "status": "stable",
+      "milestone": "Core",
+      "notes": "`bcachefs image create` builds a filesystem image from a directory tree; `image update` refreshes it incrementally with minimal rewriting.",
+      "sources": [
+        {
+          "label": "Manual §2.9",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": ["image create", "image update", "bcachefs image"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "fuse-mount",
+      "name": "FUSE mount",
+      "category": "compat",
+      "status": "caveats",
+      "milestone": "1.39.7",
+      "notes": "`bcachefs mount -o fuse` runs the filesystem in a userspace daemon, tested in CI with xfstests. It is a solid recovery option, not a performance or full-feature replacement for the in-kernel driver.",
+      "sources": [
+        {
+          "label": "Changelog 1.39.7",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.7/Changelog.mdwn"
+        }
+      ],
+      "signals": ["FUSE", "fuseblk", "fuse daemon"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "dedupe",
+      "name": "Data deduplication",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "The FAQ explicitly states bcachefs does not support data deduplication. Reflinks provide explicit sharing only.",
+      "sources": [
+        {
+          "label": "FAQ",
+          "url": "https://bcachefs.org/FAQ/"
+        }
+      ],
+      "signals": ["deduplication", "dedupe"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "send-receive",
+      "name": "Send and receive",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Planned for efficient filesystem-to-filesystem synchronisation over the network, using key versioning and snapshots.",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["Send and receive", "send/receive", "send and receive"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "zoned-devices",
+      "name": "Zoned (ZNS) & SMR devices",
+      "category": "roadmap",
+      "status": "in-progress",
+      "milestone": "Master only",
+      "notes": "Not in the 1.40.2 release. Work on master adds direct zoned-device handling and a Zoned devices manual section; the public roadmap still lists Zoned/SMR support as planned.",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        },
+        {
+          "label": "Master: fs/alloc/zones.rs",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/master/fs/alloc/zones.rs"
+        }
+      ],
+      "signals": ["zoned", "SMR", "zone append", "zones"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "tmpdir",
+      "name": "tmpdir directories",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Roadmap idea: a per-directory option that clears contents on mount and makes fsync a no-op.",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["tmpdir"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "sub-block-writes",
+      "name": "Sub-block-size writes",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Roadmap: support writes smaller than the filesystem block size, aimed at devices with larger blocks.",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["sub-block", "sub block", "smaller than block"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "nvram-journal",
+      "name": "Journal on NVRAM devices",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Roadmap: placing the journal on NVRAM to cheaply add full data journalling and cut fsync overhead.",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["NVRAM", "journal on NVRAM"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "xz-compression",
+      "name": "XZ compression",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Roadmap: add XZ compression; the kernel currently has only XZ decompression. LZ4, Zstandard and gzip are available today.",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["xz compression", "XZ", "xz"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "multithreaded-compression",
+      "name": "Multithreaded compression",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Roadmap: multithreaded compression for single writers that are CPU bound.",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["multithreaded compression", "multithreaded"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "per-fd-options",
+      "name": "Per-process & per-fd IO options",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Roadmap: set IO path options per file descriptor or process instead of only per inode or directory.",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["per file descriptor", "per process", "per-fd"],
+      "verified": "2026-12-26"
+    },
+    {
+      "id": "swapfile",
+      "name": "Swapfile support",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Listed on the wishlist; not implemented in the reference release.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["swapfile", "swap file"],
+      "verified": "2026-12-26"
+    }
+  ]
+}
