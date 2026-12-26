@@ -64,8 +64,7 @@ primary upstream evidence.
 - UI copy is English. Notes fit in 520 characters and are plain, concrete and
   free of marketing language.
 - Never add local machine paths, personal notes, secrets, tokens, `.env` values
-  or generated reports to tracked files. There is intentionally no `MEMORY.md`
-  in this repository; do not recreate one.
+  or generated reports to tracked files.
 
 ### AI-assisted updates
 
@@ -140,6 +139,6 @@ tag and `master`, and review every changed row.
 - No layout, accessibility or reflow regressions in light and dark modes.
 - Changed facts have primary sources; no stale version or upgrade advice.
 - Changelog updated; generated files and secrets not staged.
-- No local paths or German developer notes were added to tracked files.
+- No local paths or personal notes were added to tracked files.
 - If pushed to `main`, the CI and deploy workflow succeeded and production
   https://bcachefs-status.pages.dev/ serves the update.
