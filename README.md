@@ -42,7 +42,7 @@ tests/                       Bun tests for filtering, validation, evidence and d
 docs/status-maintenance.md   Manual and AI-assisted update workflow
 .github/workflows/           CI, Cloudflare Pages deployment and scheduled upstream review
 .github/                     CODEOWNERS, issue forms, PR template and Dependabot
-AGENTS.md                    POC AI collaborator persona and update rules
+AGENTS.md                    AI collaborator rules and update workflow
 LICENSE                      GPL-2.0, same license as bcachefs
 ```
 

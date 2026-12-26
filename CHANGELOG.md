@@ -28,8 +28,7 @@ status page project, not to bcachefs.
   upstream status review workflow.
 - Contributor documentation, license, security policy, code of conduct,
   changelog, issue forms and pull request template.
-- `AGENTS.md` defining the ProofOfConcept (POC) AI collaborator persona and
-  maintenance rules.
+- `AGENTS.md` with AI collaborator rules and maintenance workflow.
 
 ### Changed
 
