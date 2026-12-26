@@ -44,4 +44,11 @@ status page project, not to bcachefs.
 - Lighthouse runner relies on automatic Chrome discovery or `CHROME_PATH`
   instead of a macOS-only Chrome path.
 
+### Fixed
+
+- Corrected the inline data limit, format upgrade policy, discard reserve,
+  degraded mount and fsck notes against the 1.40.2 source. Added source links
+  for the corrected claims and attributed the stability assessment to upstream.
+- Documented that `just drift` generates the drift report.
+
 [Unreleased]: https://github.com/AlexanderWillner/bcachefs-status/commits/main

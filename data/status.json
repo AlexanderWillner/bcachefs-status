@@ -62,14 +62,14 @@
     ],
     "facts": [
       {
-        "label": "Project status",
+        "label": "Upstream stability assessment",
         "value": "Stable for production use",
         "url": "https://bcachefs.org/FAQ/"
       },
       {
         "label": "Distribution",
         "value": "DKMS module, Linux 6.16+",
-        "url": "https://bcachefs.org/GettingStarted/"
+        "url": "https://bcachefs.org/"
       },
       {
         "label": "Mainline kernel",
@@ -147,7 +147,7 @@
       "category": "data",
       "status": "stable",
       "milestone": "Core",
-      "notes": "CRC32C by default, with `crc64` and `xxhash` selectable. Inline data carries its own checksums since on-disk format 1.40; nocow data is never checksummed.",
+      "notes": "CRC32C by default, with `crc64` and `xxhash` selectable. Format 1.40 adds a per-extent checksum field for inline data. Nocow data has no checksum.",
       "sources": [
         {
           "label": "Manual §2.1.1",
@@ -156,6 +156,10 @@
         {
           "label": "Changelog 1.40.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        },
+        {
+          "label": "Inline checksum code",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/data/inline_data.rs#L155-L165"
         }
       ],
       "signals": ["checksum", "crc32c", "inline_data_csum"],
@@ -167,7 +171,7 @@
       "category": "data",
       "status": "stable",
       "milestone": "Core",
-      "notes": "Controlled by `inline_data` (on by default); the end of a file smaller than `min(blocksize / 2, 1024)` bytes is stored inline as an inline data extent. Format 1.40 adds checksums, scrub verification and poisoning on failure.",
+      "notes": "With `inline_data` enabled (the default), a file tail up to `min(blocksize / 2, 1024)` bytes can be stored inline. Format 1.40 adds checksum verification during scrub and poisoning on failure. If the upgrade policy disallows the new format, writes use the older inline extent type.",
       "sources": [
         {
           "label": "Manual §9.1.7",
@@ -180,6 +184,14 @@
         {
           "label": "Changelog 1.40.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        },
+        {
+          "label": "Inline format selection",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/data/write.rs#L1448-L1456"
+        },
+        {
+          "label": "Inline size limit",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/data/write.rs#L1605-L1606"
         }
       ],
       "signals": ["inline data", "inline_data", "inline_data_csum"],
@@ -403,11 +415,15 @@
       "category": "devices",
       "status": "caveats",
       "milestone": "1.40",
-      "notes": "`data_replicas=4` adds a third parity block using new SIMD parity kernels, with background stripe repair and reshaping. Requires on-disk format 1.40 and enough devices or failure domains; new in 1.40.",
+      "notes": "With `erasure_code` enabled, `data_replicas=4` requests three parity blocks. Format 1.40 and enough devices in distinct failure domains are required. If the upgrade policy blocks the new stripe format, writes fall back to replication. Includes SIMD parity and background stripe repair and reshaping.",
       "sources": [
         {
           "label": "Changelog 1.40.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        },
+        {
+          "label": "Stripe allocation code",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/data/ec/head.rs#L496-L507"
         }
       ],
       "signals": ["more than two parity", "parity blocks", "stripe repair", "data_replicas"],
@@ -495,7 +511,7 @@
       "category": "devices",
       "status": "caveats",
       "milestone": "Core",
-      "notes": "Mount waits up to `missing_dev_timeout` (30 s) for missing members, then asks with `degraded=ask|no|yes|very`. Anything written while a device is absent has fewer copies; writable degraded mounts also start re-replicating onto remaining devices, which can fill them. Answering read-only avoids writes and catch-up.",
+      "notes": "Mount waits for missing members up to `missing_dev_timeout` (30 s by default), then applies `degraded=ask|no|yes|very`. Writable mounts can re-replicate onto remaining devices and fill them. Answering `r` mounts read-only and skips re-replication. Recovery may still write to disk unless `nochanges` is set.",
       "sources": [
         {
           "label": "Manual §4.2.4",
@@ -504,6 +520,14 @@
         {
           "label": "Manual §4.2.4.1",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Read-only mount code",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/src/commands/mount.rs#L703-L714"
+        },
+        {
+          "label": "Recovery write conditions",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/init/passes.rs#L810-L818"
         }
       ],
       "signals": ["degraded", "missing_dev_timeout", "degraded mount"],
@@ -571,7 +595,7 @@
       "category": "devices",
       "status": "stable",
       "milestone": "Core",
-      "notes": "Enable per device with `--discard` (or disable with `--nodiscard`). Discard reclaims empty buckets, while a small per-device reserve keeps recent discarded data readable for journal rewind.",
+      "notes": "Enable per device with `--discard` or disable with `--nodiscard`. A best-effort per-device reserve keeps recently emptied buckets readable for journal rewind by delaying discard. Under space pressure the reserve can shrink to zero.",
       "sources": [
         {
           "label": "bcachefs(8)",
@@ -580,6 +604,10 @@
         {
           "label": "Manual §5.4.3",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Discard reserve code",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/alloc/discard.rs#L619-L626"
         }
       ],
       "signals": ["discard", "TRIM", "journal_rewind_discard_buffer_percent"],
@@ -591,7 +619,7 @@
       "category": "recovery",
       "status": "stable",
       "milestone": "Core",
-      "notes": "Runs in userspace or in-kernel using the same recovery passes; `fsck -n` inspects without writing. Damage is recorded persistently since 1.39, and fsck exits 1 when it repaired errors since 1.40.",
+      "notes": "Offline fsck runs the same recovery passes in userspace or in the kernel. On an unmounted filesystem, `fsck -n` inspects without writing. Mounted filesystems use the online path. Damage is recorded persistently since 1.39. Since 1.40, fsck exits 1 when it repaired errors.",
       "sources": [
         {
           "label": "Manual §5.3",
@@ -600,6 +628,10 @@
         {
           "label": "Changelog 1.40.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        },
+        {
+          "label": "fsck options and dispatch",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/src/commands/fsck.rs#L193-L227"
         }
       ],
       "signals": ["fsck", "recovery pass", "check_inodes"],
@@ -611,7 +643,7 @@
       "category": "recovery",
       "status": "in-progress",
       "milestone": "Core",
-      "notes": "`errors=fix_safe` (default) schedules known-safe repairs online, and read-path checksum errors self-heal from replicas or parity. Full online check-and-repair is still unfinished.",
+      "notes": "`errors=fix_safe` (default) schedules known-safe repairs online. Read-path checksum errors can be repaired from replicas or parity. Online `fsck -n` sets `fix_errors=no`, but the kernel does not apply `nochanges` on this path. Full online check-and-repair remains unfinished.",
       "sources": [
         {
           "label": "Manual §5.1",
@@ -624,6 +656,10 @@
         {
           "label": "bcachefs.org",
           "url": "https://bcachefs.org/"
+        },
+        {
+          "label": "Online fsck options",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/check.rs#L1123-L1145"
         }
       ],
       "signals": ["online fsck", "fix_safe", "PASS_ONLINE"],

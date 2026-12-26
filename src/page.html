@@ -184,14 +184,17 @@
               >.
             </li>
             <li>
-              <strong>Expect an on-disk format update.</strong> Format 1.40 is adopted when needed.
-              Default <code>version_upgrade=compatible</code> keeps older releases able to mount; an
-              incompatible upgrade is one-way until <code>bcachefs downgrade</code>. Filesystems
-              older than metadata version 0.14 need older tools for an intermediate fsck first. Keep
-              verified backups. See
+              <strong>Check on-disk format compatibility.</strong> The default
+              <code>version_upgrade=compatible</code> preserves mount compatibility with older
+              releases. New incompatible features, such as three-parity stripes, require the upgrade
+              policy to allow their format. To mount again with a release that cannot read the new
+              format, run <code>bcachefs downgrade</code> first. Filesystems older than metadata
+              version 0.14 need older tools for an intermediate fsck first. Keep verified backups.
+              See
               <a href="https://bcachefs.org/bcachefs-principles-of-operation.pdf">Manual §3</a>
               and
-              <a href="https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+              <a
+                href="https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/Changelog.mdwn#L186-L227"
                 >Changelog 1.40.0</a
               >.
             </li>

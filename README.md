@@ -64,7 +64,8 @@ publishes the site from `main`. For a new reference release, also update
 For the AI-assisted review path, run `just evidence`. It checks out the upstream
 `bcachefs-tools` repository into `.cache/` (one cache per ref) if needed, scans
 the changelog, manual/docs and Rust source against each feature's `signals`, and
-writes `reports/evidence.json`, `reports/ai-review.md` and `reports/drift.md`.
+writes `reports/evidence.json` and `reports/ai-review.md`. Run `just drift`
+to generate `reports/drift.md` from `reports/evidence.json`.
 Feed `reports/ai-review.md` to an AI agent or model, review its cited proposals
 manually, then apply accepted changes to `data/status.json`. Nothing is
 auto-applied.
