@@ -73,6 +73,7 @@ describe("validateStatusData", () => {
     data.features[0].milestone = "99.0";
     data.meta.milestones.push({ id: "early", label: "Unused milestone" });
     data.meta.milestones[0].released = "yes";
+    data.meta.milestones[1].date = "2026-13-99";
     const errors = validateStatusData(data, { today: "2026-12-26" });
     expect(errors.some((error) => error.includes("must reference a defined milestone label"))).toBe(
       true,
@@ -80,5 +81,6 @@ describe("validateStatusData", () => {
     expect(errors.some((error) => error.includes("meta.milestones ids must be unique"))).toBe(true);
     expect(errors.some((error) => error.includes('"Unused milestone" has no features'))).toBe(true);
     expect(errors.some((error) => error.includes(".released must be a boolean"))).toBe(true);
+    expect(errors.some((error) => error.includes(".date must be an ISO date"))).toBe(true);
   });
 });

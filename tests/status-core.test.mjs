@@ -72,7 +72,7 @@ describe("status filtering", () => {
     expect(
       filterFeatures(features, { query: "data", milestone: "Not yet" }).map((f) => f.id),
     ).toEqual(["dedupe"]);
-    expect(filterFeatures(features, { milestone: "1.40" })).toEqual([]);
+    expect(filterFeatures(features, { milestone: "1.40.0" })).toEqual([]);
     expect(filterFeatures(features, { milestone: "Early" }).map((f) => f.id)).toEqual([
       "snapshots",
       "checksums",

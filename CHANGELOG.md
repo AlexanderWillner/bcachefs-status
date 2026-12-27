@@ -17,9 +17,9 @@ status page project, not to bcachefs.
   parameters and a cumulative `Released by 1.40.2` option, accessible semantic tables
   and responsive layout.
 - Visual release timeline grouping features by milestone (`Early` before 1.37,
-  chronological releases through `1.40`, plus unreleased `Master only` and
-  `Not yet`), with clickable milestones, inline status legend and linked feature
-  names.
+  chronological releases through `1.40.0`, plus unreleased `Master only` and
+  `Not yet`), with clickable milestones, inline status legend, upstream tag dates
+  and linked feature names.
 - System light/dark support plus a persistent header theme toggle with
   FOUC-safe initialization and strict CSP compatibility.
 - Locally hosted, subsetted FiraGO fonts under the SIL Open Font License.

@@ -59,10 +59,11 @@ LICENSE                      GPL-2.0, same license as bcachefs
    `dist/index.html`; do not edit `dist/` by hand.
 
 `meta.milestones` controls the order and labels of the release timeline and the
-version filter (`Early` for features present before 1.37, `1.4`, `1.37`, `1.39`,
-`1.39.7`, `1.40`, `Master only`, `Not yet`). Add a new entry there before using
-its label in feature rows. Filter state is shareable via `?q=...&status=...&version=...`;
-`version=released` selects everything released by the current baseline.
+version filter (`Early` for features present before 1.37, `1.4.0`, `1.37.0`,
+`1.39.0`, `1.39.7`, `1.40.0`, `Master only`, `Not yet`). Add a new entry there
+before using its label in feature rows; include the upstream tag `date`. Filter
+state is shareable via `?q=...&status=...&version=...`; `version=released` selects
+everything released by the current baseline.
 
 For a feature-row change, editing `data/status.json` is enough: CI rebuilds and
 publishes the site from `main`. For a new reference release, also update

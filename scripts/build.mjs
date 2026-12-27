@@ -74,9 +74,18 @@ function renderFilterButtons(meta) {
   return buttons.join("");
 }
 
+function formatMilestoneDate(isoDate) {
+  return new Intl.DateTimeFormat("en-GB", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
 function renderMilestoneOptions(meta) {
   const option = (milestone) => {
-    const label = milestone.detail ? `${milestone.label} (${milestone.detail})` : milestone.label;
+    const suffix = milestone.date ? formatMilestoneDate(milestone.date) : milestone.detail;
+    const label = suffix ? `${milestone.label} (${suffix})` : milestone.label;
     return `<option value="${escapeHtml(milestone.id)}">${escapeHtml(label)}</option>`;
   };
   const released = meta.milestones.filter((milestone) => milestone.released !== false);
@@ -114,7 +123,13 @@ function renderRoadmap(data) {
       .join("");
   const renderMeta = (milestone, features) => {
     const countLabel = `${features.length} ${features.length === 1 ? "feature" : "features"}`;
-    const note = [milestone.detail, countLabel].filter(Boolean).join(" · ");
+    const note = [
+      milestone.date ? formatMilestoneDate(milestone.date) : null,
+      milestone.detail,
+      countLabel,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return `<div class="roadmap-meta">
               <h3 class="roadmap-heading"><button type="button" class="roadmap-version roadmap-jump" data-milestone-jump="${escapeHtml(milestone.id)}" aria-label="Filter features by ${escapeHtml(milestone.label)}" title="Filter features by ${escapeHtml(milestone.label)}">${escapeHtml(milestone.label)}</button></h3>
               <p class="roadmap-meta-note">${escapeHtml(note)}</p>
