@@ -5,7 +5,8 @@
 Live: https://bcachefs-status.pages.dev/
 
 A static, accessible status reference for bcachefs features, compiled from the
-upstream manual, release changelog and source.
+upstream manual, release changelog and source, with a version filter and visual
+release timeline.
 
 Reference release: **bcachefs-tools 1.40.2** (15 December 2026). Data verified: 26 December 2026.
 
@@ -50,12 +51,16 @@ LICENSE                      GPL-2.0, same license as bcachefs
 ## Updating status data
 
 1. Edit `data/status.json`. Every feature needs a status (`stable`, `caveats`,
-   `in-progress` or `not-implemented`), a milestone, notes, at least one primary
-   source, search `signals` and a verification date.
+   `in-progress` or `not-implemented`), a milestone from `meta.milestones`, notes,
+   at least one primary source, search `signals` and a verification date.
 2. Update `meta.updated`, the feature's `verified` date and `CHANGELOG.md` under
    `[Unreleased]`.
 3. Run `just check` and `just lighthouse`. The build regenerates
    `dist/index.html`; do not edit `dist/` by hand.
+
+`meta.milestones` controls the order and labels of the release timeline and the
+version filter (`Core`, `1.4`, `1.37`, `1.39`, `1.39.7`, `1.40`, `Master only`,
+`Not yet`). Add a new entry there before using its label in feature rows.
 
 For a feature-row change, editing `data/status.json` is enough: CI rebuilds and
 publishes the site from `main`. For a new reference release, also update

@@ -69,11 +69,13 @@ if (controls) {
   const sections = [...document.querySelectorAll("[data-category-section]")];
   const searchInput = document.querySelector("#feature-search");
   const statusButtons = [...document.querySelectorAll("[data-status-filter]")];
+  const milestoneFilter = document.querySelector("#milestone-filter");
   const resultCount = document.querySelector("#result-count");
   const emptyState = document.querySelector("#feature-empty");
   const resetButtons = [...document.querySelectorAll("[data-reset-filters]")];
   const total = rows.length;
   let activeStatus = "all";
+  let activeMilestone = "all";
 
   const plural = (count) => `${count} ${count === 1 ? "feature" : "features"}`;
 
@@ -84,6 +86,11 @@ if (controls) {
     }
   };
 
+  const setMilestone = (milestone) => {
+    activeMilestone = milestone;
+    if (milestoneFilter) milestoneFilter.value = milestone;
+  };
+
   const applyFilters = () => {
     const query = searchInput.value;
     const visibleRows = new Set();
@@ -91,6 +98,7 @@ if (controls) {
     for (const row of rows) {
       const visible =
         (activeStatus === "all" || row.dataset.status === activeStatus) &&
+        (activeMilestone === "all" || row.dataset.milestone === activeMilestone) &&
         matchesQuery(row.dataset.search ?? "", query);
       row.hidden = !visible;
       if (visible) visibleRows.add(row);
@@ -106,11 +114,18 @@ if (controls) {
       visibleCount === total ? plural(total) : `${visibleCount} of ${total} features`;
     emptyState.hidden = visibleCount !== 0;
 
-    const isFiltered = activeStatus !== "all" || query.trim() !== "";
+    const isFiltered = activeStatus !== "all" || activeMilestone !== "all" || query.trim() !== "";
     for (const button of resetButtons) button.hidden = !isFiltered;
   };
 
   searchInput.addEventListener("input", applyFilters);
+
+  if (milestoneFilter) {
+    milestoneFilter.addEventListener("change", () => {
+      setMilestone(milestoneFilter.value);
+      applyFilters();
+    });
+  }
 
   for (const button of statusButtons) {
     button.addEventListener("click", () => {
@@ -123,8 +138,20 @@ if (controls) {
     button.addEventListener("click", () => {
       searchInput.value = "";
       setStatus("all");
+      setMilestone("all");
       applyFilters();
       searchInput.focus();
+    });
+  }
+
+  for (const link of document.querySelectorAll("[data-feature-link]")) {
+    link.addEventListener("click", () => {
+      const row = document.getElementById(`feature-${link.dataset.featureLink}`);
+      if (!row || !row.hidden) return;
+      searchInput.value = "";
+      setStatus("all");
+      setMilestone("all");
+      applyFilters();
     });
   }
 

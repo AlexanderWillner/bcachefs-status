@@ -41,6 +41,8 @@ primary upstream evidence.
 
 - Edit `data/status.json` for feature status changes. Update `meta.updated`, the
   affected row `verified` dates and `CHANGELOG.md` under `[Unreleased]`.
+- Keep feature `milestone` values equal to a label in `meta.milestones`; add new
+  release milestones in timeline order before using them.
 - For a new bcachefs-tools reference release, also update `meta.baseline` and
   `meta.source`, the static `Before upgrading` section in `src/page.html`, and
   the reference line in `README.md`.

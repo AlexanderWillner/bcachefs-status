@@ -11,21 +11,25 @@ const features = [
   {
     id: "snapshots",
     status: "caveats",
+    milestone: "Core",
     search: normalizeText("snapshots key-versioned writable recursive snapshot"),
   },
   {
     id: "checksums",
     status: "stable",
+    milestone: "Core",
     search: normalizeText("checksums crc32c data metadata integrity"),
   },
   {
     id: "dedupe",
     status: "not-implemented",
+    milestone: "Not yet",
     search: normalizeText("data deduplication FAQ"),
   },
   {
     id: "zoned",
     status: "in-progress",
+    milestone: "Master only",
     search: normalizeText("zoned ZNS SMR devices master only"),
   },
 ];
@@ -57,6 +61,20 @@ describe("status filtering", () => {
   test("filters diacritics in queries and haystacks", () => {
     expect(matchesQuery("café", "cafe")).toBe(true);
     expect(matchesQuery("cafe", "café")).toBe(true);
+  });
+
+  test("filters by milestone together with query and status", () => {
+    expect(filterFeatures(features, { milestone: "Master only" }).map((f) => f.id)).toEqual([
+      "zoned",
+    ]);
+    expect(
+      filterFeatures(features, { query: "data", milestone: "Not yet" }).map((f) => f.id),
+    ).toEqual(["dedupe"]);
+    expect(filterFeatures(features, { milestone: "1.40" })).toEqual([]);
+    expect(filterFeatures(features, { milestone: "Core" }).map((f) => f.id)).toEqual([
+      "snapshots",
+      "checksums",
+    ]);
   });
 
   test("counts statuses and initializes zeroes", () => {

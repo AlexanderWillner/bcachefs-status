@@ -147,6 +147,31 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
       errors.push("meta.categories ids must be unique");
   }
 
+  const milestoneIds = [];
+  const milestoneLabels = [];
+  if (!Array.isArray(meta.milestones) || meta.milestones.length === 0) {
+    errors.push("meta.milestones must be a non-empty array");
+  } else {
+    meta.milestones.forEach((milestone, index) => {
+      const at = `meta.milestones[${index}]`;
+      if (!isPlainObject(milestone)) {
+        errors.push(`${at} must be an object`);
+        return;
+      }
+      if (typeof milestone.id !== "string" || !SLUG.test(milestone.id))
+        errors.push(`${at}.id must be a slug`);
+      if (isNonEmptyString(milestone.id)) milestoneIds.push(milestone.id);
+      if (!isNonEmptyString(milestone.label)) errors.push(`${at}.label must be a non-empty string`);
+      if (isNonEmptyString(milestone.label)) milestoneLabels.push(milestone.label);
+      if (milestone.detail !== undefined && !isNonEmptyString(milestone.detail))
+        errors.push(`${at}.detail must be a non-empty string`);
+    });
+    if (new Set(milestoneIds).size !== milestoneIds.length)
+      errors.push("meta.milestones ids must be unique");
+    if (new Set(milestoneLabels).size !== milestoneLabels.length)
+      errors.push("meta.milestones labels must be unique");
+  }
+
   if (meta.facts !== undefined)
     checkLinkList(errors, "meta.facts", meta.facts, { requireUrl: false });
   checkLinkList(errors, "meta.links", meta.links);
@@ -158,8 +183,10 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
 
   const featureIds = new Set();
   const usedCategories = new Set();
+  const usedMilestones = new Set();
   const statusSet = new Set(statusIds);
   const categorySet = new Set(categoryIds);
+  const milestoneSet = new Set(milestoneLabels);
 
   data.features.forEach((feature, index) => {
     const at = `features[${index}]${isPlainObject(feature) && isNonEmptyString(feature.id) ? ` (${feature.id})` : ""}`;
@@ -179,6 +206,10 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
     if (!statusSet.has(feature.status)) errors.push(`${at}.status must be a defined status id`);
     if (!isNonEmptyString(feature.milestone))
       errors.push(`${at}.milestone must be a non-empty string`);
+    if (isNonEmptyString(feature.milestone) && milestoneSet.has(feature.milestone))
+      usedMilestones.add(feature.milestone);
+    if (isNonEmptyString(feature.milestone) && !milestoneSet.has(feature.milestone))
+      errors.push(`${at}.milestone must reference a defined milestone label`);
     if (!isNonEmptyString(feature.notes)) errors.push(`${at}.notes must be a non-empty string`);
     else if (feature.notes.length > 520) errors.push(`${at}.notes is longer than 520 characters`);
     checkLinkList(errors, `${at}.sources`, feature.sources);
@@ -196,6 +227,11 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
   for (const categoryId of categoryIds) {
     if (!usedCategories.has(categoryId)) {
       errors.push(`meta.categories entry "${categoryId}" has no features`);
+    }
+  }
+  for (const milestoneLabel of milestoneLabels) {
+    if (!usedMilestones.has(milestoneLabel)) {
+      errors.push(`meta.milestones entry "${milestoneLabel}" has no features`);
     }
   }
 

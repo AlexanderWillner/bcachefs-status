@@ -16,10 +16,12 @@ export function matchesQuery(haystack, query) {
   return needle.split(" ").every((term) => normalizedHaystack.includes(term));
 }
 
-export function filterFeatures(features, { query = "", status = "all" } = {}) {
+export function filterFeatures(features, { query = "", status = "all", milestone = "all" } = {}) {
   return features.filter(
     (feature) =>
-      (status === "all" || feature.status === status) && matchesQuery(feature.search ?? "", query),
+      (status === "all" || feature.status === status) &&
+      (milestone === "all" || feature.milestone === milestone) &&
+      matchesQuery(feature.search ?? "", query),
   );
 }
 

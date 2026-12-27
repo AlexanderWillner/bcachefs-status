@@ -60,6 +60,43 @@
         "name": "Not implemented & planned"
       }
     ],
+    "milestones": [
+      {
+        "id": "core",
+        "label": "Core",
+        "detail": "Before 1.37"
+      },
+      {
+        "id": "v1-4",
+        "label": "1.4"
+      },
+      {
+        "id": "v1-37",
+        "label": "1.37"
+      },
+      {
+        "id": "v1-39",
+        "label": "1.39"
+      },
+      {
+        "id": "v1-39-7",
+        "label": "1.39.7"
+      },
+      {
+        "id": "v1-40",
+        "label": "1.40"
+      },
+      {
+        "id": "master",
+        "label": "Master only",
+        "detail": "Unreleased master"
+      },
+      {
+        "id": "not-yet",
+        "label": "Not yet",
+        "detail": "Roadmap or wishlist"
+      }
+    ],
     "facts": [
       {
         "label": "Upstream stability assessment",

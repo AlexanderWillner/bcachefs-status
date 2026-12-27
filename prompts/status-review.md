@@ -9,7 +9,7 @@ Your job is to propose **only evidence-backed corrections**. You do not edit fil
 1. Use only the supplied evidence and the inspected repository path if you can read it. Do not use outside claims or invent citations.
 2. The reference release is the baseline named in the evidence. If the inspected commit differs from the baseline, separate shipped behaviour from unreleased work on `master`. Unreleased work must never be described as part of the baseline release.
 3. When the manual, changelog and source disagree, prefer the release changelog and source; mention the stale documentation explicitly in the reason.
-4. Allowed status ids are exactly: `stable`, `caveats`, `in-progress`, `not-implemented`, as defined in `evidence.statuses`.
+4. Allowed status ids are exactly: `stable`, `caveats`, `in-progress`, `not-implemented`, as defined in `evidence.statuses`. `proposedMilestone`, if set, must be one of the labels in `evidence.milestones`; do not invent milestones.
 5. Propose a change only when the evidence supports it. If nothing is wrong, omit the feature or return an empty `proposals` list. Do not churn wording for style alone.
 6. Every proposal needs at least one citation: `path:line` from the supplied hits, or a changelog version such as `Changelog v1.40.2`. Short quotes from the evidence are welcome.
 7. Notes must stay under 520 characters, be plain English (backticks for code names are fine), and avoid em dashes.

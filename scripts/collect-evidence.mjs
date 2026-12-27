@@ -227,6 +227,7 @@ export function buildEvidence(data, repoDir) {
       sourceCommit: data.meta.source.commit,
     },
     statuses: data.meta.statuses,
+    milestones: data.meta.milestones,
     inspected: {
       repo: repoDir,
       commit,

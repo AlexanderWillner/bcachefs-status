@@ -45,6 +45,7 @@
           <nav aria-label="Page sections">
             <ul class="nav-list">
               <li><a href="#features">Feature status</a></li>
+              <li><a href="#roadmap">Timeline</a></li>
               <li><a href="#upgrades">Upgrade notes</a></li>
               <li><a href="#method">Method</a></li>
               <li><a href="https://bcachefs.org/">bcachefs.org</a></li>
@@ -110,6 +111,19 @@
         </div>
       </section>
 
+      <section class="roadmap" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="shell">
+          <div class="section-head">
+            <h2 id="roadmap-title">Release timeline</h2>
+            <p class="roadmap-note">
+              Features grouped by the release where they appear. Core covers features present before
+              1.37; Master only and Not yet are outside the {{VERSION}} reference release.
+            </p>
+          </div>
+          {{ROADMAP}}
+        </div>
+      </section>
+
       <section class="features" id="features" aria-labelledby="features-title">
         <div class="shell">
           <div class="section-head">
@@ -136,6 +150,12 @@
               <span id="status-filter-label" class="control-label">Status</span>
               <div class="status-options">{{FILTER_BUTTONS}}</div>
             </div>
+            <div class="control-field control-milestone">
+              <label for="milestone-filter">Version</label>
+              <select id="milestone-filter">
+                {{MILESTONE_OPTIONS}}
+              </select>
+            </div>
             <div class="control-result">
               <p id="result-count" role="status" aria-live="polite" aria-atomic="true">
                 {{TOTAL}} features
@@ -147,7 +167,7 @@
           </div>
 
           <div id="feature-empty" class="empty-state" hidden>
-            <p>No features match the current search and status filter.</p>
+            <p>No features match the current search and filters.</p>
             <button type="button" class="reset-button" data-reset-filters>Reset filters</button>
           </div>
 

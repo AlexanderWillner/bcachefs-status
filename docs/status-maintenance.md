@@ -20,6 +20,7 @@ Top level:
 - `meta.source`: upstream repository URL, release `ref` (tag) and exact 40-character `commit`.
 - `meta.statuses`: ordered status definitions. Exactly these four ids are required: `stable`, `caveats`, `in-progress`, `not-implemented`. Their labels and definitions render in the summary, legend and filters.
 - `meta.categories`: ordered category ids and display names.
+- `meta.milestones`: ordered release-timeline entries `{ id, label, detail? }`. The labels drive the version filter and timeline; every label must match at least one feature's `milestone`.
 - `meta.facts`: short project facts shown beside the reference release.
 - `meta.links`: primary source links used by the method section.
 - `features`: ordered rows. Each row has:
@@ -27,7 +28,7 @@ Top level:
   - `name`: short feature name.
   - `category`: one of `meta.categories[].id`.
   - `status`: one of `meta.statuses[].id`.
-  - `milestone`: short "since" value (`Core`, `1.37`, `1.40`, `Master only`, `Not yet`).
+  - `milestone`: exact `label` from `meta.milestones` (`Core`, `1.4`, `1.37`, `1.39`, `1.39.7`, `1.40`, `Master only`, `Not yet`).
   - `notes`: concise behaviour, limits and caveats (maximum 520 characters, backticks render as inline code).
   - `sources`: non-empty list of `{ label, url }` references.
   - `signals`: non-empty list of search terms used by the evidence collector. Include option names, command names, subsystem terms and changelog phrases.
@@ -44,6 +45,7 @@ Use this when you already know the change, or when applying accepted proposals.
    - Adjust `signals` if you added a feature or renamed an option.
    - Update the row's `verified` date and `meta.updated`.
    - For a new reference release, update `meta.baseline` and `meta.source.ref` + `meta.source.commit`.
+   - Add a new milestone entry to `meta.milestones` in timeline order before assigning its label to features.
 2. Update `CHANGELOG.md` under `[Unreleased]`.
 3. Run `just check` and `just lighthouse`.
    - `validate` checks the data schema, dates, links, categories and uniqueness.
@@ -138,6 +140,7 @@ When a new `bcachefs-tools` release is tagged:
    - `meta.baseline.version` and `meta.baseline.released`
    - `meta.source.ref` and `meta.source.commit`
    - `meta.updated`
+   - `meta.milestones`: add the new release label in chronological order before using it on rows.
 3. Run evidence collection against the tag and against fresh `master`:
    ```sh
    bun scripts/collect-evidence.mjs --ref vX.Y.Z
