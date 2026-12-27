@@ -8,7 +8,7 @@ A static, accessible status reference for bcachefs features, compiled from the
 upstream manual, release changelog and source, with a version filter and visual
 release timeline.
 
-Reference release: **bcachefs-tools 1.40.2** (15 December 2026). Data verified: 26 December 2026.
+Reference release: **bcachefs-tools 1.40.2** (15 December 2026). Data verified: 27 December 2026.
 
 ## Quick start
 

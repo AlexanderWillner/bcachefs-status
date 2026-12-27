@@ -10,9 +10,11 @@ status page project, not to bcachefs.
 
 ### Added
 
-- Static bcachefs feature-status page for bcachefs-tools 1.40.2 (45 tracked
-  features, 23 stable, 11 caveats, 2 in progress, 9 not implemented), generated
+- Static bcachefs feature-status page for bcachefs-tools 1.40.2 (46 tracked
+  features, 23 stable, 12 caveats, 2 in progress, 9 not implemented), generated
   from one validated data file.
+- Rust implementation row tracking userspace conversion in 1.37.0, the complete
+  Rust transition in 1.40.0 and DKMS/toolchain caveats.
 - Search, status and version filtering with result announcements, shareable URL
   parameters and a cumulative `Released by 1.40.2` option, accessible semantic tables
   and responsive layout.

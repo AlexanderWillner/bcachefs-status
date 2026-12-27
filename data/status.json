@@ -6,7 +6,7 @@
       "version": "1.40.2",
       "released": "2026-12-15"
     },
-    "updated": "2026-12-26",
+    "updated": "2026-12-27",
     "source": {
       "repo": "https://github.com/koverstreet/bcachefs-tools",
       "ref": "v1.40.2",
@@ -53,7 +53,7 @@
       },
       {
         "id": "compat",
-        "name": "Compatibility & migration"
+        "name": "Compatibility & tooling"
       },
       {
         "id": "roadmap",
@@ -902,6 +902,40 @@
       ],
       "signals": ["FUSE", "fuseblk", "fuse daemon"],
       "verified": "2026-12-26"
+    },
+    {
+      "id": "rust",
+      "name": "Rust implementation",
+      "category": "compat",
+      "status": "caveats",
+      "milestone": "1.40.0",
+      "notes": "Since 1.40.0, bcachefs and bcachefs-tools are written in Rust; only shims in the vendored kernel Rust support remain in C. Userspace finished in 1.37.0. DKMS needs rustc >= 1.89, rust-src and bindgen; prebuilt modules need no Rust. DKMS refuses RANDSTRUCT kernels, CFI without Rust and vendored Rust on FineIBT.",
+      "sources": [
+        {
+          "label": "Changelog 1.40.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
+        },
+        {
+          "label": "Changelog 1.37.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        },
+        {
+          "label": "Changelog 1.38.7",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.38.7/Changelog.mdwn"
+        }
+      ],
+      "signals": [
+        "Rust",
+        "rustc",
+        "rust-src",
+        "bindgen",
+        "RANDSTRUCT",
+        "FineIBT",
+        "Rust conversion",
+        "written in Rust",
+        "vendored Rust"
+      ],
+      "verified": "2026-12-27"
     },
     {
       "id": "dedupe",

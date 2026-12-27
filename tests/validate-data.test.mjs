@@ -8,13 +8,13 @@ const clone = () => structuredClone(realData);
 
 describe("validateStatusData", () => {
   test("accepts the checked-in data", () => {
-    expect(validateStatusData(realData, { today: "2026-12-26" })).toEqual([]);
+    expect(validateStatusData(realData, { today: "2026-12-27" })).toEqual([]);
   });
 
   test("rejects an unknown status", () => {
     const data = clone();
     data.features[0].status = "experimental";
-    expect(validateStatusData(data, { today: "2026-12-26" })).toContain(
+    expect(validateStatusData(data, { today: "2026-12-27" })).toContain(
       `features[0] (${data.features[0].id}).status must be a defined status id`,
     );
   });
@@ -22,7 +22,7 @@ describe("validateStatusData", () => {
   test("rejects duplicate feature ids", () => {
     const data = clone();
     data.features[1].id = data.features[0].id;
-    const errors = validateStatusData(data, { today: "2026-12-26" });
+    const errors = validateStatusData(data, { today: "2026-12-27" });
     expect(errors.some((error) => error.includes("is duplicated"))).toBe(true);
   });
 
@@ -31,7 +31,7 @@ describe("validateStatusData", () => {
     data.features[0].sources = [];
     data.features[0].signals = [];
     data.features[0].verified = "2027-01-01";
-    const errors = validateStatusData(data, { today: "2026-12-26" });
+    const errors = validateStatusData(data, { today: "2026-12-27" });
     expect(errors.some((error) => error.includes(".sources must be a non-empty array"))).toBe(true);
     expect(errors.some((error) => error.includes(".signals must be a non-empty array"))).toBe(true);
     expect(errors.some((error) => error.includes(".verified cannot be in the future"))).toBe(true);
@@ -41,7 +41,7 @@ describe("validateStatusData", () => {
     const data = clone();
     data.features[0].sources[0].url = "ftp://example.org/file";
     data.features[0].category = "nope";
-    const errors = validateStatusData(data, { today: "2026-12-26" });
+    const errors = validateStatusData(data, { today: "2026-12-27" });
     expect(errors.some((error) => error.includes(".url must be an http(s) URL"))).toBe(true);
     expect(
       errors.some((error) => error.includes(".category must reference a defined category")),
@@ -51,7 +51,7 @@ describe("validateStatusData", () => {
   test("requires the four defined status ids", () => {
     const data = clone();
     data.meta.statuses = data.meta.statuses.filter((status) => status.id !== "caveats");
-    const errors = validateStatusData(data, { today: "2026-12-26" });
+    const errors = validateStatusData(data, { today: "2026-12-27" });
     expect(
       errors.some((error) =>
         error.includes("must define exactly: stable, caveats, in-progress, not-implemented"),
@@ -63,7 +63,7 @@ describe("validateStatusData", () => {
     const data = clone();
     data.meta.categories.push({ id: "unused", name: "Unused category" });
     data.features[0].notes = "x".repeat(521);
-    const errors = validateStatusData(data, { today: "2026-12-26" });
+    const errors = validateStatusData(data, { today: "2026-12-27" });
     expect(errors.some((error) => error.includes('"unused" has no features'))).toBe(true);
     expect(errors.some((error) => error.includes("longer than 520 characters"))).toBe(true);
   });
@@ -74,7 +74,7 @@ describe("validateStatusData", () => {
     data.meta.milestones.push({ id: "early", label: "Unused milestone" });
     data.meta.milestones[0].released = "yes";
     data.meta.milestones[1].date = "2026-13-99";
-    const errors = validateStatusData(data, { today: "2026-12-26" });
+    const errors = validateStatusData(data, { today: "2026-12-27" });
     expect(errors.some((error) => error.includes("must reference a defined milestone label"))).toBe(
       true,
     );
