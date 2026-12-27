@@ -368,6 +368,33 @@
       "verified": "2026-12-26"
     },
     {
+      "id": "per-file-options",
+      "name": "Per-file IO options",
+      "category": "data",
+      "status": "stable",
+      "milestone": "Early",
+      "notes": "`bcachefs set-file-option`, `get-file-option` or `bcachefs.*` xattrs override checksum, compression, replicas, erasure coding, target and nocow options per file or directory. Directories propagate recursively; reconcile applies changed IO options to existing data asynchronously.",
+      "sources": [
+        {
+          "label": "Manual: File and directory options",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "bcachefs(8): set-file-option",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/bcachefs.8"
+        }
+      ],
+      "signals": [
+        "set-file-option",
+        "get-file-option",
+        "reflink-option-propagate",
+        "bcachefs_effective",
+        "per-inode option",
+        "per-file option"
+      ],
+      "verified": "2026-12-27"
+    },
+    {
       "id": "subvolumes",
       "name": "Subvolumes",
       "category": "snapshots",
@@ -474,6 +501,10 @@
         {
           "label": "Stripe allocation code",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/data/ec/head.rs#L496-L507"
+        },
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
         }
       ],
       "signals": ["more than two parity", "parity blocks", "stripe repair", "data_replicas"],
@@ -938,6 +969,49 @@
       "verified": "2026-12-27"
     },
     {
+      "id": "explicit-mount",
+      "name": "Explicit mount syntax & helper",
+      "category": "compat",
+      "status": "stable",
+      "milestone": "Early",
+      "notes": "`mount.bcachefs` discovers devices in userspace by UUID or label, while explicit colon-separated device lists are also accepted. Use `OLD_BLKID_UUID=` in fstab when systemd consumes `UUID=` before the helper can scan all members.",
+      "sources": [
+        {
+          "label": "Manual: Mounting",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "bcachefs(8): mount",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/bcachefs.8"
+        }
+      ],
+      "signals": [
+        "mount.bcachefs",
+        "OLD_BLKID_UUID",
+        "colon-separated",
+        "device discovery",
+        "mount helper",
+        "explicit mount"
+      ],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "legacy-bcache",
+      "name": "Legacy bcache caching",
+      "category": "compat",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "bcachefs does not include the legacy bcache block-device caching layer. Existing bcache cache or backing devices must be reformatted to use bcachefs.",
+      "sources": [
+        {
+          "label": "FAQ",
+          "url": "https://bcachefs.org/FAQ/"
+        }
+      ],
+      "signals": ["cdev", "bdev", "bcache caching", "reformat bcache", "block-device caching"],
+      "verified": "2026-12-27"
+    },
+    {
       "id": "dedupe",
       "name": "Data deduplication",
       "category": "roadmap",
@@ -1048,6 +1122,10 @@
         {
           "label": "Roadmap",
           "url": "https://bcachefs.org/Roadmap/"
+        },
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
         }
       ],
       "signals": ["xz compression", "XZ", "xz"],
@@ -1100,6 +1178,335 @@
       ],
       "signals": ["swapfile", "swap file"],
       "verified": "2026-12-26"
+    },
+    {
+      "id": "container-filesystem-mode",
+      "name": "Container filesystem mode",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Roadmap: fold container-image filesystem features into bcachefs, including verity-style verification via existing MAC support and referring to data in a separate location such as the host filesystem (e.g. puzzlefs).",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["container filesystem", "puzzlefs", "verity support", "container mode"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "cloud-storage-management",
+      "name": "Cloud storage management",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Roadmap: callbacks on inodes and extents for fetching and storing data externally, enabling cloud storage or seamless tiering with local storage.",
+      "sources": [
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        }
+      ],
+      "signals": ["cloud storage", "fetching/storing data", "external storage callbacks"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "seed-devices",
+      "name": "Seed devices",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: hard read-only devices that copy-on-write on write (similar to btrfs seed devices), useful as base devices for virtualisation.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["seed devices", "seed device", "hard-readonly"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "nonce-misuse-encryption",
+      "name": "Nonce-misuse-resistant encryption",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: authenticated encryption such as AES-SIV or HS1-SIV that tolerates nonce reuse, especially with external snapshots or externally managed storage.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["nonce-misuse", "AES-SIV", "HS1-SIV"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "secure-delete",
+      "name": "Secure delete",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: secure erase of file contents on deletion, weighing implementation pitfalls.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["secure delete", "secure erase", "undelete"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "blob-api",
+      "name": "Flat blob API",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: a simplified userspace API with no hierarchy, exposing blobs identified by unique integer keys (for example for object-capability systems).",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["blob API", "unique integer keys", "object-capability", "no hierarchy"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "blob-stream-api",
+      "name": "Multi-stream blob API",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: blob API supporting multiple streams per blob, optionally with string identifiers (for example for CephFS OSD backends).",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["multiple streams", "streams per blob", "string identifiers"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "advanced-caching",
+      "name": "Advanced caching algorithms",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: more advanced caching algorithms beyond the current tiered placement options.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["advanced caching", "caching algorithms", "flash cache"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "inline-fec",
+      "name": "Inline forward error correction",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: inline forward error correction, possibly using a fountain code such as RaptorQ.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["forward error correction", "RaptorQ", "fountain code"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "tpm-keyring-keys",
+      "name": "Trusted/encrypted keyring keys",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: support trusted or encrypted kernel keyring keys to take advantage of TPMs.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["trusted keys", "encrypted keyring keys", "TPM"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "multiple-key-slots",
+      "name": "Multiple encryption key slots",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: multiple key slots for two-factor authentication and external keying mechanisms, similar to LUKS2 keyslots.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["multiple key slots", "keyslot", "LUKS2"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "ext-attribute-flags",
+      "name": "Ext[234] special attribute flags",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: support ext2/3/4 behaviour flags such as `+c` compressed, `+C` nocow, `+s` secure erase and `+u` undelete; bcachefs uses `set-file-option` for its own per-file options.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        },
+        {
+          "label": "Source: inode fileattr flags",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/vfs/attr.rs#L44-L55"
+        }
+      ],
+      "signals": ["FS_NOCOW_FL", "FS_COMPR_FL", "chattr", "Ext attributes", "ext2 attributes"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "remote-subvolumes",
+      "name": "Remote subvolumes",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: subvolumes confined to a subset of devices that can be deactivated so those devices can be detached without unmounting the filesystem.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["remote subvolumes", "remote subvolume"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "multi-device-conversion",
+      "name": "Multi-device filesystem conversion",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: conversion of multi-device filesystems, potentially Btrfs via `getfsmap`; current `bcachefs migrate` handles single-device filesystems in place and does not support Btrfs.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        },
+        {
+          "label": "Manual: Migration",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": [
+        "multi-device conversion",
+        "getfsmap",
+        "btrfs conversion",
+        "multi-device migration"
+      ],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "filesystem-to-image",
+      "name": "Filesystem-to-image conversion",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: convert an existing filesystem into an image file on a bcachefs volume; `bcachefs migrate` currently converts in place to a volume, and `image create` builds an image from a directory tree.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        },
+        {
+          "label": "Manual: Migration",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Manual: Images",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        }
+      ],
+      "signals": [
+        "image files on bcachefs",
+        "convert filesystem to image",
+        "image file conversion"
+      ],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "inode-version",
+      "name": "i_version inode attribute",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: support the `i_version` inode counter that changes whenever file contents or metadata change, useful for NFSv4, backup tools and indexers.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["i_version", "inode version counter", "NFSv4"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "dax",
+      "name": "DAX support",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: DAX support to use NVM devices directly and reduce page-cache pressure, while keeping checksums valid on direct writes.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["DAX", "direct access", "NVM devices"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "adopt-devices",
+      "name": "Adopt existing devices",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: adopt devices by importing their content into an existing filesystem using the existing extents on the old device.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["adopting devices", "adopt existing devices", "import devices"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "export-block-device",
+      "name": "Export path as block device",
+      "category": "roadmap",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "notes": "Wishlist: add a command to export a path as a block device for bcache-style use cases.",
+      "sources": [
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
+        }
+      ],
+      "signals": ["export path as a block device", "export a path", "block device use case"],
+      "verified": "2026-12-27"
     }
   ]
 }
