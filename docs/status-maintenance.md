@@ -75,7 +75,8 @@ The collector:
 - Clones `https://github.com/koverstreet/bcachefs-tools.git` at the requested ref (default `master`) into `.cache/bcachefs-tools-<ref>` if that cache does not exist. Existing checkouts are used as-is; delete the matching cache directory to refresh, or pass `--repo <path>` for your own checkout.
 - Records the inspected commit and compares it with `meta.source.commit`.
 - Reads `Changelog.mdwn`, the manual and docs under `doc/` and `Documentation/`, `bcachefs.8`, `README.md`, and `src/**/*.rs` + `fs/**/*.rs`.
-- Matches every feature's `signals` and keeps up to 4 changelog hits, 2 docs hits and 3 source hits per feature, with `path:line` and changelog version headings.
+- Fetches the official `bcachefs.org` wiki pages (`Home`, `GettingStarted`, `Roadmap`, `Wishlist`, `FAQ`, `Compression`, `Encryption`, `Snapshots`, `Caching`, `ErasureCoding`, `Debugging`) on every run and extracts their readable content as citeable `bcachefs.org/<Page>:line` wiki hits with source URLs. Fetch failures are reported as warnings while the rest of the evidence is still collected.
+- Matches every feature's `signals` and keeps up to 4 changelog hits, 2 docs hits, 3 source hits and 2 wiki hits per feature, with `path:line` and changelog version headings.
 - Reports unmatched signals as "unverified", never as proof of absence.
 - Writes `reports/evidence.json`, `reports/ai-review.md` (prompt plus embedded evidence) and `reports/drift.md` when summarized with `just drift` (`bun run drift`).
 - Warns when the inspected commit differs from baseline or when changelog headings newer than the baseline exist.
@@ -157,7 +158,8 @@ When a new `bcachefs-tools` release is tagged:
 - Do not treat missing search hits (`unmatchedSignals`) as a negative status signal; absence of evidence is not evidence of absence.
 - Keep `sources` pointing to upstream primary sources (manual, changelog tag URLs, official docs) rather than secondary write-ups.
 - When the manual and changelog disagree, prefer the release changelog and source. Known example: the manual and man page can lag behind the 1.40 erasure-coding parity changes.
-- Official wiki pages (`bcachefs.org/FAQ/`, `Roadmap/`, `Wishlist/`) are not part of the `bcachefs-tools` repository and are not scanned by the collector. Check them manually when reviewing roadmap, wishlist or FAQ-backed rows.
+- Official wiki pages (`bcachefs.org/Roadmap/`, `Wishlist/`, `FAQ/`, and feature pages) are fetched live by the collector, so roadmap and wishlist changes are picked up automatically. Fetch failures appear as warnings in `reports/evidence.json` and the run log; re-run the collector if a page was temporarily unavailable. The inspected release changelog and source remain authoritative for whether a feature is actually implemented in the baseline.
+- Patreon (`patreon.com/cw/bcachefs`) is not part of the evidence collector: posts are dynamically rendered and member-gated, and Patreon's `robots.txt` disallows `/api/` and `/rss/`. Treat it only as an optional manual announcement channel, not as status evidence.
 - Do not include secrets or non-public data; the evidence reports and static site are public artifacts.
 - Keep `.cache/`, `reports/` and `dist/` untracked via `.gitignore`.
 - Never put deployment tokens in source or logs; use GitHub Actions secrets.

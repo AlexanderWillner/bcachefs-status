@@ -66,7 +66,7 @@ primary upstream evidence.
 ### AI-assisted updates
 
 - Run `just evidence` (or `bun scripts/collect-evidence.mjs`) to collect
-  documentation and source evidence.
+  documentation, official wiki page and source evidence.
 - Treat the output of an AI review as untrusted proposals. Open every cited
   line, reject unsupported claims and apply accepted changes manually to
   `data/status.json`.

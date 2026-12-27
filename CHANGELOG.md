@@ -17,6 +17,10 @@ status page project, not to bcachefs.
   changelog and source: added container filesystem mode, cloud storage
   management, Wishlist features and implemented per-file IO options and explicit
   mount helper rows.
+- Evidence collector now fetches official `bcachefs.org` wiki pages
+  (`Home`, `GettingStarted`, `Roadmap`, `Wishlist`, `FAQ`, feature pages) on
+  every run and emits citeable wiki hits with source URLs; fetch failures are
+  surfaced as warnings.
 - Rust implementation row tracking userspace conversion in 1.37.0, the complete
   Rust transition in 1.40.0 and DKMS/toolchain caveats.
 - Search, status and version filtering with result announcements, shareable URL

@@ -34,7 +34,7 @@ public/_headers              Cloudflare Pages security headers (CSP, permissions
 public/404.html              Static not-found page
 scripts/build.mjs            Renders data/status.json + template into dist/
 scripts/validate-data.mjs    Schema and consistency checks for status data
-scripts/collect-evidence.mjs Collects upstream docs/source evidence and writes AI review input
+scripts/collect-evidence.mjs Collects upstream docs, official wiki pages and source evidence for AI review
 scripts/ai-review.mjs       Calls OpenCode Go and applies validated, cited status proposals
 scripts/drift-report.mjs     Summarizes upstream changelog drift for the scheduled review
 scripts/lighthouse.mjs       Runs Lighthouse in light and dark themes with thresholds
@@ -72,8 +72,9 @@ publishes the site from `main`. For a new reference release, also update
 
 For the AI-assisted review path, run `just evidence`. It checks out the upstream
 `bcachefs-tools` repository into `.cache/` (one cache per ref) if needed, scans
-the changelog, manual/docs and Rust source against each feature's `signals`, and
-writes `reports/evidence.json` and `reports/ai-review.md`. Run `just drift`
+the changelog, manual/docs and Rust source against each feature's `signals`,
+fetches the official `bcachefs.org` wiki pages (including Roadmap, Wishlist and
+FAQ), and writes `reports/evidence.json` and `reports/ai-review.md`. Run `just drift`
 to generate `reports/drift.md` from `reports/evidence.json`.
 Feed `reports/ai-review.md` to an AI agent or model, review its cited proposals
 manually, then apply accepted changes to `data/status.json`. Nothing is
