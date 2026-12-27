@@ -84,39 +84,44 @@ function renderMilestoneOptions(meta) {
 }
 
 function renderRoadmap(data) {
+  const statusLabels = new Map(data.meta.statuses.map((status) => [status.id, status.label]));
   const items = data.meta.milestones
     .map((milestone) => {
       const features = data.features.filter((feature) => feature.milestone === milestone.label);
       if (features.length === 0) return "";
       const featureLinks = features
-        .map(
-          (feature) =>
-            `<li><a href="#feature-${escapeHtml(feature.id)}" data-feature-link="${escapeHtml(feature.id)}">${inlineMarkup(feature.name)}</a></li>`,
-        )
+        .map((feature) => {
+          const statusLabel = statusLabels.get(feature.status) ?? feature.status;
+          return `<li><a href="#feature-${escapeHtml(feature.id)}" data-feature-link="${escapeHtml(feature.id)}" title="Status: ${escapeHtml(statusLabel)}"><span class="status-dot" data-status="${escapeHtml(feature.status)}" aria-hidden="true"></span><span>${inlineMarkup(feature.name)}</span><span class="visually-hidden">, ${escapeHtml(statusLabel)}</span></a></li>`;
+        })
         .join("");
       const itemClass = ["roadmap-item"];
       if (milestone.id === "master" || milestone.id === "not-yet")
         itemClass.push("roadmap-item--future");
       if (milestone.id === "core") itemClass.push("roadmap-item--core");
-      const detail = milestone.detail
-        ? `<span class="roadmap-detail">${escapeHtml(milestone.detail)}</span>`
-        : "";
+      const countLabel = `${features.length} ${features.length === 1 ? "feature" : "features"}`;
+      const note = [milestone.detail, countLabel].filter(Boolean).join(" · ");
 
       if (milestone.id === "core") {
         return `<li class="${itemClass.join(" ")}" data-milestone="${escapeHtml(milestone.id)}">
             <details class="roadmap-details">
-              <summary><span class="roadmap-version">${escapeHtml(milestone.label)}</span><span class="roadmap-count">${features.length}</span>${detail}</summary>
+              <summary class="roadmap-summary">
+                <span class="roadmap-meta">
+                  <span class="roadmap-version">${escapeHtml(milestone.label)}</span>
+                  <span class="roadmap-meta-note">${escapeHtml(note)}</span>
+                </span>
+                <span class="roadmap-summary-action" aria-hidden="true"><span class="roadmap-action-show">Show features</span><span class="roadmap-action-hide">Hide features</span><span class="roadmap-toggle"></span></span>
+              </summary>
               <ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${featureLinks}</ul>
             </details>
           </li>`;
       }
 
-      const detailBlock = milestone.detail
-        ? `<p class="roadmap-detail">${escapeHtml(milestone.detail)}</p>`
-        : "";
       return `<li class="${itemClass.join(" ")}" data-milestone="${escapeHtml(milestone.id)}">
-            <h3 class="roadmap-version">${escapeHtml(milestone.label)} <span class="roadmap-count">${features.length}</span></h3>
-            ${detailBlock}
+            <div class="roadmap-meta">
+              <h3 class="roadmap-version">${escapeHtml(milestone.label)}</h3>
+              <p class="roadmap-meta-note">${escapeHtml(note)}</p>
+            </div>
             <ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${featureLinks}</ul>
           </li>`;
     })
