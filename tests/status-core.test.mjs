@@ -1,23 +1,25 @@
 import { describe, expect, test } from "bun:test";
 import {
+  buildFilterParams,
   countByStatus,
   filterFeatures,
   matchesQuery,
   nextThemeState,
   normalizeText,
+  readFilterParams,
 } from "../assets/status-core.js";
 
 const features = [
   {
     id: "snapshots",
     status: "caveats",
-    milestone: "Core",
+    milestone: "Early",
     search: normalizeText("snapshots key-versioned writable recursive snapshot"),
   },
   {
     id: "checksums",
     status: "stable",
-    milestone: "Core",
+    milestone: "Early",
     search: normalizeText("checksums crc32c data metadata integrity"),
   },
   {
@@ -71,10 +73,31 @@ describe("status filtering", () => {
       filterFeatures(features, { query: "data", milestone: "Not yet" }).map((f) => f.id),
     ).toEqual(["dedupe"]);
     expect(filterFeatures(features, { milestone: "1.40" })).toEqual([]);
-    expect(filterFeatures(features, { milestone: "Core" }).map((f) => f.id)).toEqual([
+    expect(filterFeatures(features, { milestone: "Early" }).map((f) => f.id)).toEqual([
       "snapshots",
       "checksums",
     ]);
+  });
+
+  test("reads and builds shareable filter parameters", () => {
+    const validStatuses = ["all", "stable", "caveats", "in-progress", "not-implemented"];
+    const validMilestones = ["all", "released", "early", "v1-39", "not-yet"];
+    expect(
+      readFilterParams("?q=journal&status=caveats&version=released", {
+        validStatuses,
+        validMilestones,
+      }),
+    ).toEqual({ query: "journal", status: "caveats", milestone: "released" });
+    expect(
+      readFilterParams("?q=%20&status=unknown&version=unknown", {
+        validStatuses,
+        validMilestones,
+      }),
+    ).toEqual({ query: " ", status: "all", milestone: "all" });
+    expect(
+      buildFilterParams({ query: "  journal scrub  ", status: "caveats", milestone: "released" }),
+    ).toBe("q=journal+scrub&status=caveats&version=released");
+    expect(buildFilterParams({ query: "   " })).toBe("");
   });
 
   test("counts statuses and initializes zeroes", () => {

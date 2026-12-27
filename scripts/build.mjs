@@ -75,61 +75,88 @@ function renderFilterButtons(meta) {
 }
 
 function renderMilestoneOptions(meta) {
-  const options = [`<option value="all">All versions</option>`];
-  for (const milestone of meta.milestones) {
+  const option = (milestone) => {
     const label = milestone.detail ? `${milestone.label} (${milestone.detail})` : milestone.label;
-    options.push(`<option value="${escapeHtml(milestone.id)}">${escapeHtml(label)}</option>`);
+    return `<option value="${escapeHtml(milestone.id)}">${escapeHtml(label)}</option>`;
+  };
+  const released = meta.milestones.filter((milestone) => milestone.released !== false);
+  const unreleased = meta.milestones.filter((milestone) => milestone.released === false);
+  const options = [
+    `<option value="all">All versions</option>`,
+    `<option value="released">Released by ${escapeHtml(meta.baseline.version)}</option>`,
+  ];
+  if (released.length > 0) {
+    options.push(`<optgroup label="Milestones">${released.map(option).join("")}</optgroup>`);
+  }
+  if (unreleased.length > 0) {
+    options.push(`<optgroup label="Unreleased">${unreleased.map(option).join("")}</optgroup>`);
   }
   return options.join("");
 }
 
+function renderRoadmapLegend(meta) {
+  return meta.statuses
+    .map(
+      (status) =>
+        `<li><span class="status-dot" data-status="${escapeHtml(status.id)}" aria-hidden="true"></span>${escapeHtml(status.label)}</li>`,
+    )
+    .join("");
+}
+
 function renderRoadmap(data) {
   const statusLabels = new Map(data.meta.statuses.map((status) => [status.id, status.label]));
-  const items = data.meta.milestones
+  const renderFeatureLinks = (features) =>
+    features
+      .map((feature) => {
+        const statusLabel = statusLabels.get(feature.status) ?? feature.status;
+        return `<li><a href="#feature-${escapeHtml(feature.id)}" data-feature-link="${escapeHtml(feature.id)}" title="Status: ${escapeHtml(statusLabel)}"><span class="status-dot" data-status="${escapeHtml(feature.status)}" aria-hidden="true"></span><span>${inlineMarkup(feature.name)}</span><span class="visually-hidden">, ${escapeHtml(statusLabel)}</span></a></li>`;
+      })
+      .join("");
+  const renderMeta = (milestone, features) => {
+    const countLabel = `${features.length} ${features.length === 1 ? "feature" : "features"}`;
+    const note = [milestone.detail, countLabel].filter(Boolean).join(" · ");
+    return `<div class="roadmap-meta">
+              <h3 class="roadmap-heading"><button type="button" class="roadmap-version roadmap-jump" data-milestone-jump="${escapeHtml(milestone.id)}" aria-label="Filter features by ${escapeHtml(milestone.label)}" title="Filter features by ${escapeHtml(milestone.label)}">${escapeHtml(milestone.label)}</button></h3>
+              <p class="roadmap-meta-note">${escapeHtml(note)}</p>
+            </div>`;
+  };
+
+  const earlyItems = data.meta.milestones
+    .filter((milestone) => milestone.id === "early")
     .map((milestone) => {
       const features = data.features.filter((feature) => feature.milestone === milestone.label);
       if (features.length === 0) return "";
-      const featureLinks = features
-        .map((feature) => {
-          const statusLabel = statusLabels.get(feature.status) ?? feature.status;
-          return `<li><a href="#feature-${escapeHtml(feature.id)}" data-feature-link="${escapeHtml(feature.id)}" title="Status: ${escapeHtml(statusLabel)}"><span class="status-dot" data-status="${escapeHtml(feature.status)}" aria-hidden="true"></span><span>${inlineMarkup(feature.name)}</span><span class="visually-hidden">, ${escapeHtml(statusLabel)}</span></a></li>`;
-        })
-        .join("");
-      const itemClass = ["roadmap-item"];
-      if (milestone.id === "master" || milestone.id === "not-yet")
-        itemClass.push("roadmap-item--future");
-      if (milestone.id === "core") itemClass.push("roadmap-item--core");
-      const countLabel = `${features.length} ${features.length === 1 ? "feature" : "features"}`;
-      const note = [milestone.detail, countLabel].filter(Boolean).join(" · ");
-
-      if (milestone.id === "core") {
-        return `<li class="${itemClass.join(" ")}" data-milestone="${escapeHtml(milestone.id)}">
+      return `<div class="roadmap-early" data-milestone="${escapeHtml(milestone.id)}">
+            ${renderMeta(milestone, features)}
             <details class="roadmap-details">
-              <summary class="roadmap-summary">
-                <span class="roadmap-meta">
-                  <span class="roadmap-version">${escapeHtml(milestone.label)}</span>
-                  <span class="roadmap-meta-note">${escapeHtml(note)}</span>
-                </span>
-                <span class="roadmap-summary-action" aria-hidden="true"><span class="roadmap-action-show">Show features</span><span class="roadmap-action-hide">Hide features</span><span class="roadmap-toggle"></span></span>
-              </summary>
-              <ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${featureLinks}</ul>
+              <summary class="roadmap-summary"><span class="roadmap-summary-action"><span class="roadmap-action-show">Show features</span><span class="roadmap-action-hide">Hide features</span><span class="roadmap-toggle" aria-hidden="true"></span></span></summary>
+              <ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${renderFeatureLinks(features)}</ul>
             </details>
-          </li>`;
-      }
+          </div>`;
+    })
+    .join("");
 
+  const items = data.meta.milestones
+    .filter((milestone) => milestone.id !== "early")
+    .map((milestone) => {
+      const features = data.features.filter((feature) => feature.milestone === milestone.label);
+      if (features.length === 0) return "";
+      const itemClass = ["roadmap-item"];
+      if (milestone.released === false) itemClass.push("roadmap-item--future");
       return `<li class="${itemClass.join(" ")}" data-milestone="${escapeHtml(milestone.id)}">
-            <div class="roadmap-meta">
-              <h3 class="roadmap-version">${escapeHtml(milestone.label)}</h3>
-              <p class="roadmap-meta-note">${escapeHtml(note)}</p>
-            </div>
-            <ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${featureLinks}</ul>
+            ${renderMeta(milestone, features)}
+            <ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${renderFeatureLinks(features)}</ul>
           </li>`;
     })
     .filter(Boolean)
     .join("\n          ");
-  return `<ol class="roadmap-list">
+
+  return `<div class="roadmap-track">
+          <ol class="roadmap-list">
           ${items}
-        </ol>`;
+          </ol>
+          ${earlyItems}
+        </div>`;
 }
 
 function renderStats(features, meta) {
@@ -179,7 +206,7 @@ function renderGroups(data) {
             ].join(" "),
           );
           const milestoneTitle = milestoneDetail ? ` title="${escapeHtml(milestoneDetail)}"` : "";
-          return `<tr id="feature-${escapeHtml(feature.id)}" data-feature-row data-status="${escapeHtml(feature.status)}" data-category="${escapeHtml(feature.category)}" data-milestone="${escapeHtml(milestone?.id ?? "")}" data-search="${escapeHtml(searchText)}">
+          return `<tr id="feature-${escapeHtml(feature.id)}" data-feature-row data-status="${escapeHtml(feature.status)}" data-category="${escapeHtml(feature.category)}" data-milestone="${escapeHtml(milestone?.id ?? "")}" data-available="${milestone?.released === false ? "false" : "true"}" data-search="${escapeHtml(searchText)}">
               <th scope="row"><span class="feature-name">${inlineMarkup(feature.name)}</span></th>
               <td class="cell-status" data-label="Status"><span class="status" data-status="${escapeHtml(feature.status)}"><span class="status-dot" aria-hidden="true"></span><span class="status-label">${escapeHtml(statusLabel)}</span></span></td>
               <td class="cell-since" data-label="Since"><span class="milestone"${milestoneTitle}>${escapeHtml(feature.milestone)}</span></td>
@@ -236,6 +263,7 @@ export function renderPage(data, template) {
     LEGEND: renderLegend(meta),
     FILTER_BUTTONS: renderFilterButtons(meta),
     MILESTONE_OPTIONS: renderMilestoneOptions(meta),
+    ROADMAP_LEGEND: renderRoadmapLegend(meta),
     ROADMAP: renderRoadmap(data),
     GROUPS: renderGroups(data),
     LINKS: renderLinkList(meta.links),

@@ -71,12 +71,14 @@ describe("validateStatusData", () => {
   test("rejects unknown feature milestones and invalid milestone definitions", () => {
     const data = clone();
     data.features[0].milestone = "99.0";
-    data.meta.milestones.push({ id: "core", label: "Unused milestone" });
+    data.meta.milestones.push({ id: "early", label: "Unused milestone" });
+    data.meta.milestones[0].released = "yes";
     const errors = validateStatusData(data, { today: "2026-12-26" });
     expect(errors.some((error) => error.includes("must reference a defined milestone label"))).toBe(
       true,
     );
     expect(errors.some((error) => error.includes("meta.milestones ids must be unique"))).toBe(true);
     expect(errors.some((error) => error.includes('"Unused milestone" has no features'))).toBe(true);
+    expect(errors.some((error) => error.includes(".released must be a boolean"))).toBe(true);
   });
 });

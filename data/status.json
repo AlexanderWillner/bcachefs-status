@@ -62,39 +62,47 @@
     ],
     "milestones": [
       {
-        "id": "core",
-        "label": "Core",
-        "detail": "Before 1.37"
+        "id": "early",
+        "label": "Early",
+        "detail": "Before 1.37",
+        "released": true
       },
       {
         "id": "v1-4",
-        "label": "1.4"
+        "label": "1.4",
+        "released": true
       },
       {
         "id": "v1-37",
-        "label": "1.37"
+        "label": "1.37",
+        "released": true
       },
       {
         "id": "v1-39",
-        "label": "1.39"
+        "label": "1.39",
+        "released": true
       },
       {
         "id": "v1-39-7",
-        "label": "1.39.7"
+        "label": "1.39.7",
+        "released": true
       },
       {
         "id": "v1-40",
-        "label": "1.40"
+        "label": "1.40",
+        "released": true
       },
       {
         "id": "master",
         "label": "Master only",
-        "detail": "Unreleased master"
+        "detail": "Unreleased master",
+        "released": false
       },
       {
         "id": "not-yet",
         "label": "Not yet",
-        "detail": "Roadmap or wishlist"
+        "detail": "Roadmap or wishlist",
+        "released": false
       }
     ],
     "facts": [
@@ -163,7 +171,7 @@
       "name": "Copy-on-write (COW)",
       "category": "data",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Metadata and data updates go to new locations instead of overwriting in place. Old extents stay intact for snapshots, crash recovery and checksum-verified repair.",
       "sources": [
         {
@@ -183,7 +191,7 @@
       "name": "Data & metadata checksums",
       "category": "data",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "CRC32C by default, with `crc64` and `xxhash` selectable. Format 1.40 adds a per-extent checksum field for inline data. Nocow data has no checksum.",
       "sources": [
         {
@@ -207,7 +215,7 @@
       "name": "Inline data extents",
       "category": "data",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "With `inline_data` enabled (the default), a file tail up to `min(blocksize / 2, 1024)` bytes can be stored inline. Format 1.40 adds checksum verification during scrub and poisoning on failure. If the upgrade policy disallows the new format, writes use the older inline extent type.",
       "sources": [
         {
@@ -239,7 +247,7 @@
       "name": "Compression",
       "category": "data",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "LZ4, Zstandard and gzip at extent granularity, with optional level and background recompression via `background_compression`. XZ is not supported.",
       "sources": [
         {
@@ -263,7 +271,7 @@
       "name": "Encryption",
       "category": "data",
       "status": "caveats",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Filesystem-wide ChaCha20 / Poly1305 with per-pointer nonces and MACs; enabled only at format time, with the key held in the kernel keyring. Passphrase changes rewrap the master key only; no key rotation or multi-passphrase support. Nocow data is stored unencrypted, and external snapshots must never be mounted read-write.",
       "sources": [
         {
@@ -283,7 +291,7 @@
       "name": "Nocow mode",
       "category": "data",
       "status": "caveats",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Per-file or per-directory in-place writes. Nocow data is not checksummed, compressed or encrypted, cannot be verified by scrub, and cannot be rolled back by journal rewind; shared extents still COW.",
       "sources": [
         {
@@ -303,7 +311,7 @@
       "name": "Reflinks (FICLONE)",
       "category": "data",
       "status": "caveats",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Shared extent clones via `cp --reflink` or `FICLONE`. Once indirect, an extent stays indirect and reads take a second btree lookup; only source-file IO options propagate to shared extents.",
       "sources": [
         {
@@ -323,7 +331,7 @@
       "name": "Extended attributes & POSIX ACLs",
       "category": "data",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Extended attributes and POSIX ACLs are supported. `format --source` and `migrate` copy ACLs; an xattr too large for a bcachefs key is skipped and named instead of failing.",
       "sources": [
         {
@@ -343,7 +351,7 @@
       "name": "Quotas (user, group, project)",
       "category": "data",
       "status": "caveats",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Conventional user, group and project quotas; project IDs inherit through directories. Writes to snapshot subvolumes bypass quota enforcement, and accounting resolves inodes through the master subvolume.",
       "sources": [
         {
@@ -359,7 +367,7 @@
       "name": "Subvolumes",
       "category": "snapshots",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Independent directory trees; create and delete subvolumes with `bcachefs subvolume`. `subvolume list` and `list-snapshots` arrived in 1.37.",
       "sources": [
         {
@@ -379,7 +387,7 @@
       "name": "Snapshots",
       "category": "snapshots",
       "status": "caveats",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Key-versioned snapshots are writable by default and can be snapshotted again; `-r` makes read-only snapshots. Very cheap to create, limited mainly by disk space. Recursive snapshot creation is still unimplemented.",
       "sources": [
         {
@@ -399,7 +407,7 @@
       "name": "Multi-device pools",
       "category": "devices",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Devices may differ in size and speed. The allocator stripes by free space so devices fill evenly, and sends reads to the currently fastest device.",
       "sources": [
         {
@@ -415,7 +423,7 @@
       "name": "Replication (RAID1-style)",
       "category": "devices",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Per-extent replication via `data_replicas` and `metadata_replicas`, with no fixed RAID layout. A bad replica is repaired from a good one on read; reconcile adjusts existing data when counts change.",
       "sources": [
         {
@@ -511,7 +519,7 @@
       "name": "Tiered caching & data placement",
       "category": "devices",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "`foreground_target`, `background_target` and `promote_target` plus device labels and `durability` steer placement; target options are best-effort. `durability=0` devices are pure caches and do not satisfy replica counts; per-device `data_allowed` restricts a device to data, btree or journal.",
       "sources": [
         {
@@ -531,7 +539,7 @@
       "name": "Online device management",
       "category": "devices",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Add, remove, evacuate, take online or offline, and resize devices while mounted; `device resize-journal` grows the journal online.",
       "sources": [
         {
@@ -551,7 +559,7 @@
       "name": "Degraded mount",
       "category": "devices",
       "status": "caveats",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Mount waits for missing members up to `missing_dev_timeout` (30 s by default), then applies `degraded=ask|no|yes|very`. Writable mounts can re-replicate onto remaining devices and fill them. Answering `r` mounts read-only and skips re-replication. Recovery may still write to disk unless `nochanges` is set.",
       "sources": [
         {
@@ -607,7 +615,7 @@
       "name": "Scrub & read repair",
       "category": "devices",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Scrub walks devices in LBA order, verifies checksums and repairs from replicas or erasure-coding parity. Nocow data has no checksums and cannot be scrubbed.",
       "sources": [
         {
@@ -631,7 +639,7 @@
       "name": "Reconcile",
       "category": "devices",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Background subsystem that keeps data and metadata matching replication, compression, checksum, erasure-coding and target options. Pending work is tracked on disk; `reconcile wait` blocks until done.",
       "sources": [
         {
@@ -647,7 +655,7 @@
       "name": "Discard / TRIM",
       "category": "devices",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Enable per device with `--discard` or disable with `--nodiscard`. A best-effort per-device reserve keeps recently emptied buckets readable for journal rewind by delaying discard. Under space pressure the reserve can shrink to zero.",
       "sources": [
         {
@@ -671,7 +679,7 @@
       "name": "Offline fsck & repair",
       "category": "recovery",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Offline fsck runs the same recovery passes in userspace or in the kernel. On an unmounted filesystem, `fsck -n` inspects without writing. Mounted filesystems use the online path. Damage is recorded persistently since 1.39. Since 1.40, fsck exits 1 when it repaired errors.",
       "sources": [
         {
@@ -699,7 +707,7 @@
       "name": "Online fsck & background self-healing",
       "category": "recovery",
       "status": "in-progress",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "`errors=fix_safe` (default) schedules known-safe repairs online. Read-path checksum errors can be repaired from replicas or parity. Online `fsck -n` sets `fix_errors=no`, but the kernel does not apply `nochanges` on this path. Full online check-and-repair remains unfinished.",
       "sources": [
         {
@@ -791,7 +799,7 @@
       "name": "Debugging & introspection",
       "category": "recovery",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "`show-super`, `list`, `list_journal`, `dump`, `fs top`, sysfs and debugfs, plus the `bcachefs kvdb` btree REPL added in 1.39.",
       "sources": [
         {
@@ -811,7 +819,7 @@
       "name": "Casefolding",
       "category": "compat",
       "status": "caveats",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "Case-insensitive directories via the kernel Unicode subsystem. Only possible on empty directories; both original and folded names are stored; Unicode tables are fixed at 12.1.0.",
       "sources": [
         {
@@ -827,7 +835,7 @@
       "name": "32-bit inode numbers",
       "category": "compat",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "The per-directory `inodes_32bit` option helps legacy NFS, 32-bit userspace and Wine/Proton. It disables inode-number sharding below that directory.",
       "sources": [
         {
@@ -843,7 +851,7 @@
       "name": "Migration from existing filesystems",
       "category": "compat",
       "status": "caveats",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "`bcachefs migrate` converts ext4, XFS and others in place without copying to another device; `migrate-superblock` then adds the standard superblock. Migration from Btrfs is not supported because its FIEMAP does not report device placement.",
       "sources": [
         {
@@ -863,7 +871,7 @@
       "name": "Filesystem images",
       "category": "compat",
       "status": "stable",
-      "milestone": "Core",
+      "milestone": "Early",
       "notes": "`bcachefs image create` builds a filesystem image from a directory tree; `image update` refreshes it incrementally with minimal rewriting.",
       "sources": [
         {

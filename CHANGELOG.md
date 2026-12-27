@@ -13,10 +13,13 @@ status page project, not to bcachefs.
 - Static bcachefs feature-status page for bcachefs-tools 1.40.2 (45 tracked
   features, 23 stable, 11 caveats, 2 in progress, 9 not implemented), generated
   from one validated data file.
-- Search, status and version filtering with result announcements, accessible
-  semantic tables and responsive layout.
-- Visual release timeline grouping features by milestone (`Core` through `1.40`,
-  plus unreleased `Master only` and `Not yet`), with linked feature names.
+- Search, status and version filtering with result announcements, shareable URL
+  parameters and a cumulative `Released by 1.40.2` option, accessible semantic tables
+  and responsive layout.
+- Visual release timeline grouping features by milestone (`Early` before 1.37,
+  chronological releases through `1.40`, plus unreleased `Master only` and
+  `Not yet`), with clickable milestones, inline status legend and linked feature
+  names.
 - System light/dark support plus a persistent header theme toggle with
   FOUC-safe initialization and strict CSP compatibility.
 - Locally hosted, subsetted FiraGO fonts under the SIL Open Font License.

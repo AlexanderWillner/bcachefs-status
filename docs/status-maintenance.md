@@ -20,7 +20,7 @@ Top level:
 - `meta.source`: upstream repository URL, release `ref` (tag) and exact 40-character `commit`.
 - `meta.statuses`: ordered status definitions. Exactly these four ids are required: `stable`, `caveats`, `in-progress`, `not-implemented`. Their labels and definitions render in the summary, legend and filters.
 - `meta.categories`: ordered category ids and display names.
-- `meta.milestones`: ordered release-timeline entries `{ id, label, detail? }`. The labels drive the version filter and timeline; every label must match at least one feature's `milestone`.
+- `meta.milestones`: ordered timeline entries `{ id, label, detail?, released? }`. Labels drive the version filter and timeline; every label must match at least one feature's `milestone`. `released: false` marks unreleased milestones (dashed timeline marker, excluded from the `Released by <version>` filter).
 - `meta.facts`: short project facts shown beside the reference release.
 - `meta.links`: primary source links used by the method section.
 - `features`: ordered rows. Each row has:
@@ -28,7 +28,7 @@ Top level:
   - `name`: short feature name.
   - `category`: one of `meta.categories[].id`.
   - `status`: one of `meta.statuses[].id`.
-  - `milestone`: exact `label` from `meta.milestones` (`Core`, `1.4`, `1.37`, `1.39`, `1.39.7`, `1.40`, `Master only`, `Not yet`).
+  - `milestone`: exact `label` from `meta.milestones` (`Early`, `1.4`, `1.37`, `1.39`, `1.39.7`, `1.40`, `Master only`, `Not yet`). `Early` covers features present before 1.37; the timeline renders it separately from the chronological release rail.
   - `notes`: concise behaviour, limits and caveats (maximum 520 characters, backticks render as inline code).
   - `sources`: non-empty list of `{ label, url }` references.
   - `signals`: non-empty list of search terms used by the evidence collector. Include option names, command names, subsystem terms and changelog phrases.
@@ -45,7 +45,7 @@ Use this when you already know the change, or when applying accepted proposals.
    - Adjust `signals` if you added a feature or renamed an option.
    - Update the row's `verified` date and `meta.updated`.
    - For a new reference release, update `meta.baseline` and `meta.source.ref` + `meta.source.commit`.
-   - Add a new milestone entry to `meta.milestones` in timeline order before assigning its label to features.
+   - Add a new milestone entry to `meta.milestones` in timeline order before assigning its label to features. Set `released: false` only for milestones not in the baseline release.
 2. Update `CHANGELOG.md` under `[Unreleased]`.
 3. Run `just check` and `just lighthouse`.
    - `validate` checks the data schema, dates, links, categories and uniqueness.
@@ -128,6 +128,7 @@ OPENCODE_GO_API_KEY=... bun scripts/ai-review.mjs --dry-run
 - `.github/workflows/ci.yml` runs validation, tests, lint, formatting, build and Lighthouse (light and dark) for pushes and pull requests.
 - After the checks pass on `main`, the same workflow deploys `dist/` to Cloudflare Pages. Repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - `.github/workflows/status-review.yml` runs weekly and on manual dispatch. It collects evidence from upstream `master`, calls OpenCode Go `deepseek-v4.1-flash` via `OPENCODE_GO_API_KEY`, validates and opens a human-review PR when there are accepted proposals, uploads `reports/` as an artifact, and opens a `Status review: bcachefs-tools vX.Y.Z` issue once per new changelog heading set.
+- Static filters are shareable: `q`, `status` and `version` query parameters restore search, status and milestone filters (including `version=released` for all features released by the baseline). Clicking a milestone in the timeline sets the version filter and jumps to the feature table.
 - Dependabot checks Bun dependencies and GitHub Actions weekly.
 - Deployment is a separate job requiring both `check` and `lighthouse`; local builds never deploy.
 

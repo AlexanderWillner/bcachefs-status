@@ -165,6 +165,8 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
       if (isNonEmptyString(milestone.label)) milestoneLabels.push(milestone.label);
       if (milestone.detail !== undefined && !isNonEmptyString(milestone.detail))
         errors.push(`${at}.detail must be a non-empty string`);
+      if (milestone.released !== undefined && typeof milestone.released !== "boolean")
+        errors.push(`${at}.released must be a boolean`);
     });
     if (new Set(milestoneIds).size !== milestoneIds.length)
       errors.push("meta.milestones ids must be unique");

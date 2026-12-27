@@ -1,4 +1,9 @@
-import { matchesQuery, nextThemeState } from "./status-core.js";
+import {
+  buildFilterParams,
+  matchesQuery,
+  nextThemeState,
+  readFilterParams,
+} from "./status-core.js";
 
 const THEME_KEY = "status-theme";
 const themeMeta = document.querySelector('meta[name="color-scheme"]');
@@ -76,6 +81,10 @@ if (controls) {
   const total = rows.length;
   let activeStatus = "all";
   let activeMilestone = "all";
+  const validStatuses = statusButtons.map((button) => button.dataset.statusFilter);
+  const validMilestones = milestoneFilter
+    ? [...milestoneFilter.options].map((option) => option.value)
+    : ["all"];
 
   const plural = (count) => `${count} ${count === 1 ? "feature" : "features"}`;
 
@@ -91,14 +100,24 @@ if (controls) {
     if (milestoneFilter) milestoneFilter.value = milestone;
   };
 
-  const applyFilters = () => {
+  const initial = readFilterParams(window.location.search, { validStatuses, validMilestones });
+  searchInput.value = initial.query;
+  setStatus(initial.status);
+  setMilestone(initial.milestone);
+
+  const applyFilters = ({ preserveHash = false } = {}) => {
     const query = searchInput.value;
     const visibleRows = new Set();
 
     for (const row of rows) {
+      const matchesMilestone =
+        activeMilestone === "all" ||
+        (activeMilestone === "released"
+          ? row.dataset.available === "true"
+          : row.dataset.milestone === activeMilestone);
       const visible =
         (activeStatus === "all" || row.dataset.status === activeStatus) &&
-        (activeMilestone === "all" || row.dataset.milestone === activeMilestone) &&
+        matchesMilestone &&
         matchesQuery(row.dataset.search ?? "", query);
       row.hidden = !visible;
       if (visible) visibleRows.add(row);
@@ -116,6 +135,16 @@ if (controls) {
 
     const isFiltered = activeStatus !== "all" || activeMilestone !== "all" || query.trim() !== "";
     for (const button of resetButtons) button.hidden = !isFiltered;
+
+    const params = buildFilterParams({
+      query,
+      status: activeStatus,
+      milestone: activeMilestone,
+    });
+    const hash = preserveHash ? window.location.hash : "";
+    const nextUrl = `${window.location.pathname}${params ? `?${params}` : ""}${hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) window.history.replaceState(null, "", nextUrl);
   };
 
   searchInput.addEventListener("input", applyFilters);
@@ -155,5 +184,16 @@ if (controls) {
     });
   }
 
-  applyFilters();
+  for (const button of document.querySelectorAll("[data-milestone-jump]")) {
+    button.addEventListener("click", () => {
+      searchInput.value = "";
+      setStatus("all");
+      setMilestone(button.dataset.milestoneJump);
+      applyFilters();
+      document.querySelector("#features")?.scrollIntoView({ block: "start" });
+      milestoneFilter?.focus({ preventScroll: true });
+    });
+  }
+
+  applyFilters({ preserveHash: true });
 }
