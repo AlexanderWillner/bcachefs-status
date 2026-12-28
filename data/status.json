@@ -851,6 +851,32 @@
       "verified": "2026-12-26"
     },
     {
+      "id": "btree-node-scan",
+      "name": "Forced btree node scan",
+      "category": "recovery",
+      "status": "in-progress",
+      "milestone": "Master only",
+      "notes": "Not in 1.40.2. Master adds the `ignore_btree_bitmap` fs/mount option so fsck can scan every bucket for btree nodes when a corrupt or rebuilt btree bitmap marks nothing; `dump --scan-all-buckets` is renamed to `--ignore-btree-bitmap`.",
+      "sources": [
+        {
+          "label": "Master commit: ignore_btree_bitmap",
+          "url": "https://github.com/koverstreet/bcachefs-tools/commit/d26277fac852b77160904e865cb76d942bb82041"
+        },
+        {
+          "label": "Master: fs/opts.rs",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/master/fs/opts.rs#L465-L472"
+        }
+      ],
+      "signals": [
+        "ignore_btree_bitmap",
+        "ignore-btree-bitmap",
+        "scan-all-buckets",
+        "btree bitmap",
+        "node scan"
+      ],
+      "verified": "2026-12-27"
+    },
+    {
       "id": "casefold",
       "name": "Casefolding",
       "category": "compat",
@@ -1012,6 +1038,26 @@
       "verified": "2026-12-27"
     },
     {
+      "id": "file-leases",
+      "name": "File leases",
+      "category": "compat",
+      "status": "in-progress",
+      "milestone": "Master only",
+      "notes": "Not in 1.40.2. Master adds VFS lease support (`F_SETLEASE`) for regular files and directories, so Samba oplocks and knfsd delegations work on Linux 7.0+, where a file_operations without `setlease` returns EINVAL.",
+      "sources": [
+        {
+          "label": "Master commit: files and directories take leases",
+          "url": "https://github.com/koverstreet/bcachefs-tools/commit/698810ba5a3613946c1bcf2156426b1eba2aab65"
+        },
+        {
+          "label": "Master: fs/vfs/file.rs",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/master/fs/vfs/file.rs#L229-L235"
+        }
+      ],
+      "signals": ["F_SETLEASE", "setlease", "file leases", "leases", "oplocks", "knfsd"],
+      "verified": "2026-12-27"
+    },
+    {
       "id": "dedupe",
       "name": "Data deduplication",
       "category": "roadmap",
@@ -1049,7 +1095,7 @@
       "category": "roadmap",
       "status": "in-progress",
       "milestone": "Master only",
-      "notes": "Not in the 1.40.2 release. Work on master adds direct zoned-device handling (`fs/alloc/zones.rs`); the public roadmap still lists Zoned/SMR support as planned.",
+      "notes": "Not in 1.40.2. Master adds direct zoned-device support (`fs/alloc/zones.rs`): format support, zone layout read at mount, sequential zones written by zone append and reset like discard. Sequential zones hold user data only, so metadata needs a non-zoned device; nocow and fallocate stay COW/reservation, and zones smaller than their size are unsupported.",
       "sources": [
         {
           "label": "Roadmap",
@@ -1060,8 +1106,8 @@
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/master/fs/alloc/zones.rs"
         }
       ],
-      "signals": ["zoned", "SMR", "zone append", "zones"],
-      "verified": "2026-12-26"
+      "signals": ["zoned", "SMR", "zone append", "zone reset", "sequential zone", "zones"],
+      "verified": "2026-12-27"
     },
     {
       "id": "tmpdir",

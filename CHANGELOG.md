@@ -10,9 +10,11 @@ status page project, not to bcachefs.
 
 ### Added
 
-- Static bcachefs feature-status page for bcachefs-tools 1.40.2 (68 tracked
-  features, 25 stable, 12 caveats, 2 in progress, 29 not implemented), generated
+- Static bcachefs feature-status page for bcachefs-tools 1.40.2 (70 tracked
+  features, 25 stable, 12 caveats, 4 in progress, 29 not implemented), generated
   from one validated data file.
+- Upstream master commit audit added master-only rows for file leases and forced
+  btree node scans (`ignore_btree_bitmap`) and updated zoned-device progress.
 - Completed coverage audit against official Roadmap, Wishlist, FAQ, manual,
   changelog and source: added container filesystem mode, cloud storage
   management, Wishlist features and implemented per-file IO options and explicit
