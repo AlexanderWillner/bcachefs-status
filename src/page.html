@@ -206,11 +206,18 @@
             <li>
               <strong>Check build and kernel support.</strong> The DKMS module supports Linux 6.16
               and later. Prebuilt modules need no Rust; local DKMS builds require Rust 1.89+,
-              <code>rust-src</code> and kernel headers. See
-              <a href="https://bcachefs.org/">bcachefs.org</a>
-              and
+              <code>rust-src</code> and kernel headers. 1.40.2 builds bindgen itself (<code
+                >bindgen-cli</code
+              >
+              is no longer needed). DKMS refuses kernels built with RANDSTRUCT, CFI without Rust,
+              and vendored Rust on FineIBT kernels. See
+              <a href="https://bcachefs.org/">bcachefs.org</a>,
               <a href="https://github.com/koverstreet/bcachefs-tools/blob/v1.40.0/Changelog.mdwn"
                 >Changelog 1.40.0</a
+              >
+              and
+              <a href="https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/Changelog.mdwn"
+                >1.40.2</a
               >.
             </li>
             <li>
@@ -286,7 +293,10 @@
     <footer class="site-footer">
       <div class="shell footer-inner">
         <p>bcachefs feature status · Reference release {{VERSION}} · Verified {{UPDATED}}</p>
-        <p>Compiled from upstream sources · Not an official upstream stability guarantee</p>
+        <p>
+          Community-maintained reference · Compiled from upstream sources · Not an official upstream
+          stability guarantee
+        </p>
       </div>
     </footer>
   </body>

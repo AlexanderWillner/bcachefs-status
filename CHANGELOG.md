@@ -11,7 +11,7 @@ status page project, not to bcachefs.
 ### Added
 
 - Static bcachefs feature-status page for bcachefs-tools 1.40.2 (70 tracked
-  features, 25 stable, 12 caveats, 4 in progress, 29 not implemented), generated
+  features, 26 stable, 11 caveats, 4 in progress, 29 not implemented), generated
   from one validated data file.
 - Upstream master commit audit added master-only rows for file leases and forced
   btree node scans (`ignore_btree_bitmap`) and updated zoned-device progress.

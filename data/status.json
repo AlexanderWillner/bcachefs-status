@@ -1082,9 +1082,9 @@
       "id": "rust",
       "name": "Rust implementation",
       "category": "compat",
-      "status": "caveats",
+      "status": "stable",
       "milestone": "1.40.0",
-      "notes": "Since 1.40.0, bcachefs and bcachefs-tools are written in Rust; only shims in the vendored kernel Rust support remain in C. Userspace finished in 1.37.0. DKMS needs rustc >= 1.89, rust-src and bindgen (1.40.2 builds bindgen itself; bindgen-cli is no longer needed); prebuilt modules need no Rust. DKMS refuses RANDSTRUCT kernels, CFI without Rust and vendored Rust on FineIBT.",
+      "notes": "Since 1.40.0, bcachefs and bcachefs-tools are written in Rust; only shims in the vendored kernel Rust support remain in C. Userspace conversion completed in 1.37.0, followed by Rust async, unsafety removal and portability cleanups. Build prerequisites and DKMS kernel restrictions are listed under Before upgrading.",
       "sources": [
         {
           "label": "Changelog 1.40.0",
