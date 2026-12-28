@@ -126,6 +126,8 @@ The `Weekly status review` GitHub Actions workflow runs the same flow every Mond
 
 `scripts/ai-review.mjs` applies only proposals that include citations, reference an existing feature and pass schema validation. It updates `meta.updated` and the changed rows' `verified` date, runs `validate`, tests, lint, format, build and Lighthouse, then opens a PR labeled `status-data` for human review. Unknown ids, missing citations, invalid fields and no-op proposals are listed as skipped in the PR body. New feature candidates and maintainer questions are included for review but not applied. The job never merges, never pushes to `main`, and skips opening a new PR while another open `status-data` PR exists.
 
+Repository prerequisite: Settings > Actions > General > Workflow permissions must have "Allow GitHub Actions to create and approve pull requests" enabled, otherwise `gh pr create` fails with `GitHub Actions is not permitted to create or approve pull requests` even though the job token has `pull-requests: write`. The workflow's default token permissions stay `read`; the job grants write scopes explicitly.
+
 Local dry run against an existing evidence bundle:
 
 ```sh
