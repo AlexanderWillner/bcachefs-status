@@ -333,7 +333,7 @@
       "category": "data",
       "status": "caveats",
       "milestone": "Early",
-      "notes": "Filesystem-wide ChaCha20 / Poly1305 with per-pointer nonces and MACs; enabled only at format time, with the key held in the kernel keyring. Passphrase changes rewrap the master key only; no key rotation or multi-passphrase support. Nocow data is stored unencrypted, and external snapshots must never be mounted read-write.",
+      "notes": "Filesystem-wide ChaCha20 / Poly1305 with per-pointer nonces and MACs; enabled only at format time, with the key held in the kernel keyring. Passphrase changes rewrap only the master key. Nocow data is stored unencrypted, and external snapshots must never be mounted read-write; per-file encryption is unsupported. Missing extensions such as AES-SIV/nonce-misuse resistance, key rotation and multiple key slots are separate Wishlist/feature gaps, not baseline caveats.",
       "sources": [
         {
           "label": "Manual §2.1.2",
@@ -342,10 +342,22 @@
         {
           "label": "Manual §2.1.2.1",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
         }
       ],
-      "signals": ["encryption", "ChaCha20", "Poly1305", "wide_macs"],
-      "verified": "2026-12-26",
+      "signals": [
+        "encryption",
+        "ChaCha20",
+        "Poly1305",
+        "wide_macs",
+        "key rotation",
+        "key slots",
+        "nonce-misuse"
+      ],
+      "verified": "2026-12-27",
       "track": "release"
     },
     {
@@ -427,6 +439,47 @@
       "signals": ["quota", "project ID", "quota_reserve"],
       "verified": "2026-12-26",
       "track": "release"
+    },
+    {
+      "id": "sparse-holes",
+      "name": "Sparse files, hole punching & fallocate",
+      "category": "data",
+      "status": "caveats",
+      "milestone": "Early",
+      "track": "release",
+      "notes": "`fallocate()` supports allocation, `KEEP_SIZE`, `ZERO_RANGE`, `PUNCH_HOLE|KEEP_SIZE`, `INSERT_RANGE` and `COLLAPSE_RANGE`; `SEEK_DATA`/`SEEK_HOLE` and `FIEMAP` are implemented. 1.39.3 and 1.39.7 fixed silently dropped hole-punch/ZERO_RANGE and snapshot-child hole-punch bugs. Damaged error extents are currently classified as holes by `SEEK_*` and `FIEMAP`.",
+      "sources": [
+        {
+          "label": "Source: fallocate dispatch",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/vfs/io.rs#L627-L655"
+        },
+        {
+          "label": "Source: seek_data/seek_hole",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/vfs/io.rs#L661-L740"
+        },
+        {
+          "label": "Source: FIEMAP error handling",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/vfs/fiemap.rs#L108-L114"
+        },
+        {
+          "label": "Changelog 1.39.3",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.3/Changelog.mdwn"
+        },
+        {
+          "label": "Changelog 1.39.7",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.7/Changelog.mdwn"
+        }
+      ],
+      "signals": [
+        "sparse file",
+        "hole punch",
+        "fallocate",
+        "SEEK_DATA",
+        "SEEK_HOLE",
+        "FIEMAP",
+        "ZERO_RANGE"
+      ],
+      "verified": "2026-12-27"
     },
     {
       "id": "per-file-options",
@@ -839,6 +892,38 @@
       "signals": ["fsck", "recovery pass", "check_inodes"],
       "verified": "2026-12-26",
       "track": "release"
+    },
+    {
+      "id": "crash-recovery",
+      "name": "Journal & crash recovery",
+      "category": "recovery",
+      "status": "stable",
+      "milestone": "Early",
+      "track": "release",
+      "notes": "The single metadata journal gives prefix-consistent crash recovery; `fsync` also persists the file's data writes and hard-link entries. Recovery replays the journal and handles devices with bad or missing flush/FUA support (since 1.37.0). 1.40.2 fixes unclean-shutdown journal holes and blacklist handling.",
+      "sources": [
+        {
+          "label": "Manual §1.4",
+          "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Changelog 1.37.0",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        },
+        {
+          "label": "Changelog 1.40.2",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/Changelog.mdwn"
+        }
+      ],
+      "signals": [
+        "prefix consistency",
+        "crash recovery",
+        "unclean shutdown",
+        "flush/fua",
+        "journal replay",
+        "bad flush"
+      ],
+      "verified": "2026-12-27"
     },
     {
       "id": "online-fsck",

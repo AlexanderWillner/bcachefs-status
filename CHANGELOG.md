@@ -10,8 +10,8 @@ status page project, not to bcachefs.
 
 ### Added
 
-- Static bcachefs feature-status page for bcachefs-tools 1.40.2 (70 tracked
-  features, 26 stable, 11 caveats, 4 in progress, 29 not implemented), generated
+- Static bcachefs feature-status page for bcachefs-tools 1.40.2 (72 tracked
+  features, 27 stable, 12 caveats, 4 in progress, 29 not implemented), generated
   from one validated data file.
 - Upstream master commit audit added master-only rows for file leases and forced
   btree node scans (`ignore_btree_bitmap`) and updated zoned-device progress.
@@ -35,8 +35,10 @@ status page project, not to bcachefs.
   (`Home`, `GettingStarted`, `Roadmap`, `Wishlist`, `FAQ`, feature pages) on
   every run and emits citeable wiki hits with source URLs; fetch failures are
   surfaced as warnings.
-- Rust implementation row tracking userspace conversion in 1.37.0, the complete
-  Rust transition in 1.40.0 and DKMS/toolchain caveats.
+- Added stable Journal & crash recovery row covering prefix-consistent recovery,
+  fsync semantics and bad flush/FUA tolerance; separated encryption behavior
+  caveats from unimplemented Wishlist extensions; added Sparse files, hole
+  punching & fallocate row with error-extent caveat.
 - Search, status and version filtering with result announcements, shareable URL
   parameters and a cumulative `Released by 1.40.2` option, accessible semantic tables
   and responsive layout.
