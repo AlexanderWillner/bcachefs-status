@@ -11,7 +11,7 @@ status page project, not to bcachefs.
 ### Added
 
 - Static bcachefs feature-status page for bcachefs-tools 1.40.2 (77 tracked
-  features, 25 stable, 14 caveats, 4 in progress, 34 not implemented), generated
+  features, 23 stable, 16 caveats, 4 in progress, 34 not implemented), generated
   from one validated data file.
 - Upstream master commit audit added master-only rows for file leases and forced
   btree node scans (`ignore_btree_bitmap`) and updated zoned-device progress.
@@ -84,6 +84,11 @@ status page project, not to bcachefs.
 
 ### Changed
 
+- Moved subvolumes and erasure coding from stable to caveats based on open
+  upstream issues #1303 (1.40.2 rejects absolute `AT_FDCWD` snapshot-create and
+  destroy paths) and #1306 (member evacuation can stop when copygc cannot free
+  a full member's fragmented stripe space; seen on v1.40.2, reproduced on
+  unreleased master), from the first weekly AI status review PR.
 - Clarified that automatic journal scrub only runs with
   `scrub_recent_journal_entries=always`; the default `unclean` policy currently
   does nothing.
