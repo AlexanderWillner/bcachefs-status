@@ -530,9 +530,9 @@
       "id": "subvolumes",
       "name": "Subvolumes",
       "category": "snapshots",
-      "status": "stable",
+      "status": "caveats",
       "milestone": "Early",
-      "notes": "Independent directory trees; create and delete subvolumes with `bcachefs subvolume`. `subvolume list`, `list-snapshots` and recursive `-R` listing are implemented; recursive snapshot creation is still missing. 1.40.2 regressed subvolume ioctls for absolute `AT_FDCWD` paths with `EXDEV` (issue #1303); use a relative path with the parent dirfd.",
+      "notes": "Independent directory trees; create and delete subvolumes with `bcachefs subvolume`. `subvolume list`, `list-snapshots` and recursive `-R` listing are implemented; recursive snapshot creation is still missing. 1.40.2 rejects absolute `AT_FDCWD` paths for snapshot-create source and destroy with `EXDEV` (issue #1303); use a relative path with the parent dirfd.",
       "sources": [
         {
           "label": "Manual §2.4",
@@ -629,9 +629,9 @@
       "id": "erasure-coding",
       "name": "Erasure coding (Reed-Solomon)",
       "category": "devices",
-      "status": "stable",
+      "status": "caveats",
       "milestone": "1.37.0",
-      "notes": "Data extents can be erasure coded per inode via `erasure_code`; `data_replicas=2` gives one parity block and `data_replicas=3` gives two. Stable since 1.37, with no RAID write hole. Metadata is not erasure coded.",
+      "notes": "Data extents can be erasure coded per inode via `erasure_code`; `data_replicas=2` gives one parity block and `data_replicas=3` gives two. Available since 1.37, with no RAID write hole. Metadata is not erasure coded. Evacuating a member can stop when a full member's fragmented stripe space cannot be freed by copygc: seen on v1.40.2 with two parity blocks, and reproduced on unreleased master with one parity (issue #1306).",
       "sources": [
         {
           "label": "Manual §2.2.2",
@@ -640,10 +640,14 @@
         {
           "label": "Changelog 1.37.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        },
+        {
+          "label": "EC evacuate stalls on v1.40.2 (#1306)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1306"
         }
       ],
       "signals": ["erasure cod", "erasure_code", "Reed-Solomon"],
-      "verified": "2026-12-26",
+      "verified": "2026-12-28",
       "track": "release"
     },
     {
