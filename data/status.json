@@ -1133,17 +1133,25 @@
       "id": "images",
       "name": "Filesystem images",
       "category": "compat",
-      "status": "stable",
+      "status": "caveats",
       "milestone": "Early",
-      "notes": "`bcachefs image create` builds a filesystem image from a directory tree; `image update` refreshes it incrementally with minimal rewriting.",
+      "notes": "`bcachefs image create` builds a filesystem image from a directory tree; `image update` refreshes it incrementally with minimal rewriting. The final image is truncated to used buckets, so very small trees can end below the 512-bucket minimum and fail with `not enough buckets` (got 75, min 512, with 1.38.6 in a container test).",
       "sources": [
         {
           "label": "Manual §2.9",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Source: image finalization",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/src/commands/image.rs#L322-L372"
+        },
+        {
+          "label": "Source: minimum bucket check",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/sb/members.rs#L373-L377"
         }
       ],
       "signals": ["image create", "image update", "bcachefs image"],
-      "verified": "2026-12-26",
+      "verified": "2026-12-27",
       "track": "release"
     },
     {
@@ -1152,15 +1160,19 @@
       "category": "compat",
       "status": "caveats",
       "milestone": "1.39.7",
-      "notes": "`bcachefs mount -o fuse` runs the filesystem in a userspace daemon, tested in CI with xfstests. It is a solid recovery option, not a performance or full-feature replacement for the in-kernel driver.",
+      "notes": "`bcachefs mount -o fuse` runs the filesystem in a userspace daemon, tested in CI with xfstests. It is a solid recovery option, not a performance or full-feature replacement for the in-kernel driver. Older 1.38.x builds had a FUSE readdir loop (fixed by 1.40.2); container mounts also need `/dev/fuse` and mount capability.",
       "sources": [
         {
           "label": "Changelog 1.39.7",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.7/Changelog.mdwn"
+        },
+        {
+          "label": "Source: FUSE readdir cookie fix",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/dirent.rs#L452-L478"
         }
       ],
       "signals": ["FUSE", "fuseblk", "fuse daemon"],
-      "verified": "2026-12-26",
+      "verified": "2026-12-27",
       "track": "release"
     },
     {

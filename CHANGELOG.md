@@ -11,7 +11,7 @@ status page project, not to bcachefs.
 ### Added
 
 - Static bcachefs feature-status page for bcachefs-tools 1.40.2 (74 tracked
-  features, 27 stable, 12 caveats, 4 in progress, 31 not implemented), generated
+  features, 26 stable, 13 caveats, 4 in progress, 31 not implemented), generated
   from one validated data file.
 - Upstream master commit audit added master-only rows for file leases and forced
   btree node scans (`ignore_btree_bitmap`) and updated zoned-device progress.
@@ -39,6 +39,10 @@ status page project, not to bcachefs.
   fsync semantics and bad flush/FUA tolerance; separated encryption behavior
   caveats from unimplemented Wishlist extensions; added Sparse files, hole
   punching & fallocate row with error-extent caveat.
+- Container verification against bcachefs-tools 1.38.6 confirmed image
+  create/show-super/fsck and FUSE mounting with SYS_ADMIN, and surfaced two
+  version caveats: tiny source images can fall below the 512-bucket minimum, and
+  the FUSE readdir loop in older builds is fixed in 1.40.2.
 - Added Configurationless tiering and AES-GCM encryption Wishlist entries from
   developer comments, with external source links and feature-gap caveats kept
   separate from baseline behavior.
