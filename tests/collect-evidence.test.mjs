@@ -1,10 +1,13 @@
 #!/usr/bin/env bun
 import { describe, expect, test } from "bun:test";
 import {
+  ISSUES_REPO,
   WIKI_PAGES,
   collectFeatureEvidence,
   compileSignal,
+  fetchGithubIssues,
   fetchWikiPages,
+  issueToFile,
   makeFile,
   parseChangelogVersions,
   wikiHtmlToText,
@@ -79,6 +82,33 @@ describe("evidence collection", () => {
     expect(result.hits.docs).toHaveLength(1);
   });
 
+  test("collects GitHub issue hits with title and body lines", () => {
+    const file = issueToFile({
+      number: 1165,
+      title: "RFE: AES-GCM-SIV encryption",
+      state: "open",
+      html_url: "https://github.com/koverstreet/bcachefs-tools/issues/1165",
+      labels: [{ name: "enhancement" }],
+      body: "AES-GCM-SIV is nonce-misuse-resistant.\n\nIt could be a drop-in replacement.",
+    });
+    expect(file).toMatchObject({
+      path: "github.com/koverstreet/bcachefs-tools/issues/1165",
+      url: "https://github.com/koverstreet/bcachefs-tools/issues/1165",
+    });
+    expect(file.lines[0]).toContain("AES-GCM-SIV encryption (open, enhancement)");
+
+    const result = collectFeatureEvidence(
+      { signals: ["AES-GCM-SIV"] },
+      { changelog: [], docs: [], source: [], wiki: [], issues: [file] },
+    );
+    expect(result.hits.issues).toHaveLength(1);
+    expect(result.hits.issues[0]).toMatchObject({
+      kind: "issues",
+      path: "github.com/koverstreet/bcachefs-tools/issues/1165",
+      line: 1,
+    });
+  });
+
   test("collects wiki hits with their source page URL", () => {
     const corpus = {
       changelog: [],
@@ -102,6 +132,110 @@ describe("evidence collection", () => {
         text: "Container filesystem mode",
         url: "https://bcachefs.org/Roadmap/",
       },
+    ]);
+  });
+});
+
+describe("GitHub issues", () => {
+  test("fetches open issues from the upstream repo and filters out pull requests", async () => {
+    const seen = [];
+    const fakeFetch = async (url, options) => {
+      seen.push({ url, auth: options.headers.authorization });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            number: 990,
+            title: "add support for FALLOC_FL_UNSHARE_RANGE",
+            state: "open",
+            html_url: "https://github.com/koverstreet/bcachefs-tools/issues/990",
+            labels: [{ name: "enhancement" }],
+            updated_at: "2026-12-20T00:00:00Z",
+            user: { login: "dlrobertson" },
+            body: "We do not currently support FALLOC_FL_UNSHARE_RANGE.",
+          },
+          {
+            number: 740,
+            title: "scrub: support checkpoint resume",
+            state: "open",
+            html_url: "https://github.com/koverstreet/bcachefs-tools/pull/740",
+            labels: [],
+            pull_request: { url: "https://api.github.com/x" },
+            body: "PR body",
+          },
+        ],
+      };
+    };
+    const result = await fetchGithubIssues({ fetcher: fakeFetch, token: "test-token" });
+    expect(seen[0].url).toContain(`/repos/${ISSUES_REPO}/issues?state=open`);
+    expect(seen[0].auth).toBe("Bearer test-token");
+    expect(result.files).toHaveLength(1);
+    expect(result.files[0].path).toBe("github.com/koverstreet/bcachefs-tools/issues/990");
+    expect(result.issues).toEqual([
+      {
+        number: 990,
+        title: "add support for FALLOC_FL_UNSHARE_RANGE",
+        url: "https://github.com/koverstreet/bcachefs-tools/issues/990",
+        state: "open",
+        labels: ["enhancement"],
+        updatedAt: "2026-12-20T00:00:00Z",
+        author: "dlrobertson",
+      },
+    ]);
+    expect(result.warnings).toEqual([]);
+  });
+
+  test("pages past pull-request-only pages until real issues are collected", async () => {
+    const requested = [];
+    const fakeFetch = async (url) => {
+      requested.push(url);
+      if (url.endsWith("page=1")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () =>
+            Array.from({ length: 100 }, (_, index) => ({
+              number: 5000 + index,
+              title: `PR ${index}`,
+              state: "open",
+              html_url: `https://github.com/koverstreet/bcachefs-tools/pull/${5000 + index}`,
+              labels: [],
+              pull_request: { url: "https://api.github.com/x" },
+              body: "pr",
+            })),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            number: 990,
+            title: "add support for FALLOC_FL_UNSHARE_RANGE",
+            state: "open",
+            html_url: "https://github.com/koverstreet/bcachefs-tools/issues/990",
+            labels: [],
+            updated_at: "2026-12-20T00:00:00Z",
+            user: { login: "dlrobertson" },
+            body: "We do not currently support FALLOC_FL_UNSHARE_RANGE.",
+          },
+        ],
+      };
+    };
+    const result = await fetchGithubIssues({ fetcher: fakeFetch });
+    expect(requested).toHaveLength(2);
+    expect(result.files).toHaveLength(1);
+    expect(result.issues.map((issue) => issue.number)).toEqual([990]);
+  });
+
+  test("reports issue fetch failures as warnings without failing the run", async () => {
+    const fakeFetch = async () => ({ ok: false, status: 503, json: async () => [] });
+    const result = await fetchGithubIssues({ fetcher: fakeFetch });
+    expect(result.files).toEqual([]);
+    expect(result.issues).toEqual([]);
+    expect(result.warnings).toEqual([
+      `Could not fetch GitHub issues from ${ISSUES_REPO}: HTTP 503`,
     ]);
   });
 });

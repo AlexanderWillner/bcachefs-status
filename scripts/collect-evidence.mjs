@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { validateStatusData } from "./validate-data.mjs";
 
-export const KIND_LIMITS = { changelog: 4, docs: 2, source: 3, wiki: 2 };
+export const KIND_LIMITS = { changelog: 4, docs: 2, source: 3, wiki: 2, issues: 3 };
+export const ISSUES_REPO = "koverstreet/bcachefs-tools";
+export const ISSUE_LIMIT = 100;
 const MAX_LINE_LENGTH = 200;
 
 function escapeRegExp(value) {
@@ -150,8 +152,77 @@ export async function fetchWikiPages({ fetcher = fetch, pages = WIKI_PAGES } = {
   };
 }
 
+export function issueToFile(issue) {
+  const labels = (issue.labels ?? [])
+    .map((label) => (typeof label === "string" ? label : label?.name))
+    .filter(Boolean);
+  const header = `[#${issue.number}] ${issue.title} (${issue.state}${labels.length ? `, ${labels.join(", ")}` : ""})`;
+  const body = (issue.body ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return makeFile(
+    `github.com/${ISSUES_REPO}/issues/${issue.number}`,
+    [header, ...body].join("\n"),
+    null,
+    issue.html_url,
+  );
+}
+
+export async function fetchGithubIssues({
+  fetcher = fetch,
+  token = null,
+  repo = ISSUES_REPO,
+  limit = ISSUE_LIMIT,
+  timeoutMs = 30000,
+} = {}) {
+  try {
+    const headers = {
+      accept: "application/vnd.github+json",
+      "user-agent": "bcachefs-status-evidence/1.0",
+    };
+    if (token) headers.authorization = `Bearer ${token}`;
+    // The issues endpoint also returns pull requests, which can crowd a page:
+    // keep paging until `limit` real issues are collected or results run out.
+    const collected = [];
+    for (let page = 1; page <= 5 && collected.length < limit; page += 1) {
+      const url = `https://api.github.com/repos/${repo}/issues?state=open&sort=updated&direction=desc&per_page=100&page=${page}`;
+      const response = await fetcher(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      if (!Array.isArray(payload)) throw new Error("unexpected API response");
+      const pageIssues = payload.filter((item) => !item.pull_request);
+      collected.push(...pageIssues);
+      if (payload.length < 100) break;
+    }
+    const selected = collected.slice(0, limit);
+    const issues = selected.map((item) => ({
+      number: item.number,
+      title: item.title,
+      url: item.html_url,
+      state: item.state,
+      labels: (item.labels ?? [])
+        .map((label) => (typeof label === "string" ? label : label?.name))
+        .filter(Boolean),
+      updatedAt: item.updated_at,
+      author: item.user?.login ?? null,
+    }));
+    return {
+      files: selected.map(issueToFile),
+      issues,
+      warnings: [],
+    };
+  } catch (error) {
+    return {
+      files: [],
+      issues: [],
+      warnings: [`Could not fetch GitHub issues from ${repo}: ${error.message}`],
+    };
+  }
+}
+
 export function collectFeatureEvidence(feature, corpus) {
-  const hits = { changelog: [], docs: [], source: [], wiki: [] };
+  const hits = { changelog: [], docs: [], source: [], wiki: [], issues: [] };
   const seen = new Set();
   const matchedSignals = new Set();
 
@@ -159,7 +230,7 @@ export function collectFeatureEvidence(feature, corpus) {
     const matches = compileSignal(signal);
     if (!matches) continue;
 
-    for (const kind of ["changelog", "docs", "source", "wiki"]) {
+    for (const kind of ["changelog", "docs", "source", "wiki", "issues"]) {
       for (const file of corpus[kind] ?? []) {
         const index = file.lines.findIndex((line) => matches(line));
         if (index === -1) continue;
@@ -212,7 +283,7 @@ export function parseChangelogVersions(lines) {
   });
 }
 
-function loadCorpus(repoDir, wikiFiles = []) {
+function loadCorpus(repoDir, wikiFiles = [], issueFiles = []) {
   const changelogRelative = "Changelog.mdwn";
   const changelogText = readFileSync(join(repoDir, changelogRelative), "utf8");
   const changelogLines = changelogText.split(/\r?\n/);
@@ -236,8 +307,10 @@ function loadCorpus(repoDir, wikiFiles = []) {
     docs: docPaths.map((path) => makeFile(path, readFileSync(join(repoDir, path), "utf8"))),
     source: sourcePaths.map((path) => makeFile(path, readFileSync(join(repoDir, path), "utf8"))),
     wiki: wikiFiles,
+    issues: issueFiles,
     docFiles: docPaths.length,
     wikiPages: wikiFiles.length,
+    issueFiles: issueFiles.length,
   };
 }
 
@@ -291,12 +364,16 @@ function formatChangelogHeadings(text) {
   return versions;
 }
 
-export function buildEvidence(data, repoDir, { wikiFiles = [], wikiWarnings = [] } = {}) {
-  const corpus = loadCorpus(repoDir, wikiFiles);
+export function buildEvidence(
+  data,
+  repoDir,
+  { wikiFiles = [], wikiWarnings = [], issueFiles = [], issueWarnings = [], issues = [] } = {},
+) {
+  const corpus = loadCorpus(repoDir, wikiFiles, issueFiles);
   const commit = git(repoDir, ["rev-parse", "HEAD"]);
   const commitDate = git(repoDir, ["log", "-1", "--format=%cs"]);
   const dirty = git(repoDir, ["status", "--porcelain"]).length > 0;
-  const warnings = [...wikiWarnings];
+  const warnings = [...wikiWarnings, ...issueWarnings];
 
   if (commit !== data.meta.source.commit) {
     warnings.push(
@@ -359,6 +436,7 @@ export function buildEvidence(data, repoDir, { wikiFiles = [], wikiWarnings = []
       docFiles: corpus.docFiles,
       sourceFiles: corpus.source.length,
       wikiPages: corpus.wikiPages,
+      issues: corpus.issueFiles,
     },
     wiki: {
       pages: wikiFiles.map((file) => ({
@@ -366,6 +444,10 @@ export function buildEvidence(data, repoDir, { wikiFiles = [], wikiWarnings = []
         url: file.url,
         lines: file.lines.length,
       })),
+    },
+    issues: {
+      repo: ISSUES_REPO,
+      open: issues,
     },
     features,
   };
@@ -417,7 +499,20 @@ async function main() {
   const outDir = options.outDir ? resolve(options.outDir) : join(projectRoot, "reports");
 
   const { files: wikiFiles, warnings: wikiWarnings } = await fetchWikiPages();
-  const evidence = buildEvidence(data, repoDir, { wikiFiles, wikiWarnings });
+  const issueToken =
+    process.env.GITHUB_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_API_TOKEN || null;
+  const {
+    files: issueFiles,
+    warnings: issueWarnings,
+    issues,
+  } = await fetchGithubIssues({ token: issueToken });
+  const evidence = buildEvidence(data, repoDir, {
+    wikiFiles,
+    wikiWarnings,
+    issueFiles,
+    issueWarnings,
+    issues,
+  });
   const prompt = readFileSync(promptPath, "utf8");
 
   mkdirSync(outDir, { recursive: true });
@@ -432,7 +527,7 @@ async function main() {
   console.log(`Wrote ${displayPath(join(outDir, "evidence.json"))}`);
   console.log(`Wrote ${displayPath(join(outDir, "ai-review.md"))}`);
   console.log(
-    `Inspected ${evidence.inspected.commit.slice(0, 7)} (${evidence.inspected.commitDate}) against baseline ${data.meta.source.ref}; ${evidence.features.length} features; ${evidence.corpus.wikiPages}/${WIKI_PAGES.length} wiki pages scanned.`,
+    `Inspected ${evidence.inspected.commit.slice(0, 7)} (${evidence.inspected.commitDate}) against baseline ${data.meta.source.ref}; ${evidence.features.length} features; ${evidence.corpus.wikiPages}/${WIKI_PAGES.length} wiki pages and ${evidence.corpus.issues} open GitHub issues scanned.`,
   );
   for (const warning of evidence.warnings) console.warn(`Warning: ${warning}`);
   if (unmatched.length > 0) {

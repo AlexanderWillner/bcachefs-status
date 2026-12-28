@@ -33,7 +33,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Collect upstream documentation and source evidence
+      - name: Collect upstream documentation, source and GitHub issue evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bun run evidence
 
       - name: Summarize upstream changelog drift

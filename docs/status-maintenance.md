@@ -83,7 +83,8 @@ The collector:
 - Records the inspected commit and compares it with `meta.source.commit`.
 - Reads `Changelog.mdwn`, the manual and docs under `doc/` and `Documentation/`, `bcachefs.8`, `README.md`, and `src/**/*.rs` + `fs/**/*.rs`.
 - Fetches the official `bcachefs.org` wiki pages (`Home`, `GettingStarted`, `Roadmap`, `Wishlist`, `FAQ`, `Compression`, `Encryption`, `Snapshots`, `Caching`, `ErasureCoding`, `Debugging`) on every run and extracts their readable content as citeable `bcachefs.org/<Page>:line` wiki hits with source URLs. Fetch failures are reported as warnings while the rest of the evidence is still collected.
-- Matches every feature's `signals` and keeps up to 4 changelog hits, 2 docs hits, 3 source hits and 2 wiki hits per feature, with `path:line` and changelog version headings.
+- Fetches the 100 most recently updated open issues of `github.com/koverstreet/bcachefs-tools` via the GitHub API (pull requests are filtered out; `GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_API_TOKEN` is used when set, unauthenticated otherwise). Each issue becomes a citeable `github.com/koverstreet/bcachefs-tools/issues/<n>:line` hit (title on line 1, body below) with its URL, and `evidence.issues.open` lists number, title, labels, author and URL for every fetched issue so the AI review can spot new feature requests. Fetch failures are warnings, like wiki failures.
+- Matches every feature's `signals` and keeps up to 4 changelog hits, 2 docs hits, 3 source hits, 2 wiki hits and 3 issue hits per feature, with `path:line` and changelog version headings.
 - Reports unmatched signals as "unverified", never as proof of absence.
 - Writes `reports/evidence.json`, `reports/ai-review.md` (prompt plus embedded evidence) and `reports/drift.md` when summarized with `just drift` (`bun run drift`).
 - Warns when the inspected commit differs from baseline or when changelog headings newer than the baseline exist.
@@ -96,7 +97,7 @@ Send the contents of `reports/ai-review.md` to an AI agent or model that can als
 
 - Only the four allowed statuses.
 - Baseline release versus unreleased `master` separation.
-- Citation required for every proposal (`path:line` or changelog version).
+- Citation required for every proposal (`path:line`, changelog version, wiki page or GitHub issue). Open issues count as evidence that a bug or request exists; a caveat needs a reproduced problem on a named version, otherwise it goes to `questionsForMaintainer` or `newFeatureCandidates`.
 - No wording churn for style alone.
 - JSON-only output with `proposals`, `newFeatureCandidates` and `questionsForMaintainer`.
 
@@ -167,6 +168,7 @@ When a new `bcachefs-tools` release is tagged:
 - Source weighting is `code` > `manual` > `wiki` > `external`: release changelogs, tagged source code and commits outrank the manual and man page, which outrank the official wiki/FAQ/Roadmap/Wishlist. Record resolved contradictions in `docConflict` so the renderer shows them in the row; source links are colour-coded and the method section explains the legend. Known stale manual claims are called out in Before upgrading, for example the non-existent `bcachefs downgrade` command.
 - Release, master, roadmap and wishlist items live in separate top-level tracks; the filter hides empty tracks. Do not mix wishlist ideas into roadmap commitments or into the release table.
 - Official wiki pages (`bcachefs.org/Roadmap/`, `Wishlist/`, `FAQ/`, and feature pages) are fetched live by the collector, so roadmap and wishlist changes are picked up automatically. Fetch failures appear as warnings in `reports/evidence.json` and the run log; re-run the collector if a page was temporarily unavailable. The inspected release changelog and source remain authoritative for whether a feature is actually implemented in the baseline.
+- Open upstream issues are collected live every run (100 most recently updated, PRs filtered out) and scanned by signal like the other corpora, plus listed in full as `evidence.issues.open` for the AI review. An open issue alone does not change a baseline status: it needs a reproduced problem on a named version for a caveat, or it becomes a `newFeatureCandidates`/`questionsForMaintainer` entry in the weekly PR. Issue and pull-request-only features must never be described as part of the baseline release.
 - Patreon (`patreon.com/cw/bcachefs`) is not part of the evidence collector: posts are dynamically rendered and member-gated, and Patreon's `robots.txt` disallows `/api/` and `/rss/`. Treat it only as an optional manual announcement channel, not as status evidence.
 - Do not include secrets or non-public data; the evidence reports and static site are public artifacts.
 - Keep `.cache/`, `reports/` and `dist/` untracked via `.gitignore`.

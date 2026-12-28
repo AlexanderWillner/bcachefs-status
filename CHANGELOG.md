@@ -10,8 +10,8 @@ status page project, not to bcachefs.
 
 ### Added
 
-- Static bcachefs feature-status page for bcachefs-tools 1.40.2 (74 tracked
-  features, 26 stable, 13 caveats, 4 in progress, 31 not implemented), generated
+- Static bcachefs feature-status page for bcachefs-tools 1.40.2 (77 tracked
+  features, 25 stable, 14 caveats, 4 in progress, 34 not implemented), generated
   from one validated data file.
 - Upstream master commit audit added master-only rows for file leases and forced
   btree node scans (`ignore_btree_bitmap`) and updated zoned-device progress.
@@ -31,6 +31,15 @@ status page project, not to bcachefs.
   changelog and source: added container filesystem mode, cloud storage
   management, Wishlist features and implemented per-file IO options and explicit
   mount helper rows.
+- Upstream issue audit (#1165 AES-GCM-SIV, #990 `FALLOC_FL_UNSHARE_RANGE`,
+  #1170 reflink indirect extents, #1316/#1319 scrub counting, #1327 snapshot
+  listing, #1303 subvolume ioctl regression, #1234 FreeBSD FUSE) added issue
+  sources and caveats; scrub moved to caveats, and resumable scrub,
+  per-subvolume encryption keys and per-device read preference were added as
+  Wishlist rows. The evidence collector now also fetches the 100 most recently
+  updated open `koverstreet/bcachefs-tools` issues (PRs filtered out) as
+  citeable issue hits and a full `evidence.issues.open` list, so the weekly
+  AI review scans the upstream issue tracker every run.
 - Evidence collector now fetches official `bcachefs.org` wiki pages
   (`Home`, `GettingStarted`, `Roadmap`, `Wishlist`, `FAQ`, feature pages) on
   every run and emits citeable wiki hits with source URLs; fetch failures are

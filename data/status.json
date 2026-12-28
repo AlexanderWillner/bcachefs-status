@@ -6,7 +6,7 @@
       "version": "1.40.2",
       "released": "2026-12-15"
     },
-    "updated": "2026-12-27",
+    "updated": "2026-12-28",
     "source": {
       "repo": "https://github.com/koverstreet/bcachefs-tools",
       "ref": "v1.40.2",
@@ -333,7 +333,7 @@
       "category": "data",
       "status": "caveats",
       "milestone": "Early",
-      "notes": "Filesystem-wide ChaCha20 / Poly1305 with per-pointer nonces and MACs; enabled only at format time, with the key held in the kernel keyring. Passphrase changes rewrap only the master key. Nocow data is stored unencrypted, and external snapshots must never be mounted read-write; per-file encryption is unsupported. Missing extensions such as AES-SIV/nonce-misuse resistance, key rotation and multiple key slots are separate Wishlist/feature gaps, not baseline caveats.",
+      "notes": "Filesystem-wide ChaCha20 / Poly1305 with per-pointer nonces and MACs; enabled only at format time, with the key held in the kernel keyring. Passphrase changes rewrap only the master key. Nocow data is stored unencrypted, and external snapshots must never be mounted read-write; per-file encryption is unsupported. Missing extensions such as AES-SIV/nonce-misuse resistance, key rotation, multiple key slots and per-subvolume keys are separate Wishlist/feature gaps, not baseline caveats.",
       "sources": [
         {
           "label": "Manual §2.1.2",
@@ -355,9 +355,11 @@
         "wide_macs",
         "key rotation",
         "key slots",
-        "nonce-misuse"
+        "nonce-misuse",
+        "per-subvolume encryption",
+        "per-subvolume keys"
       ],
-      "verified": "2026-12-27",
+      "verified": "2026-12-28",
       "track": "release"
     },
     {
@@ -387,7 +389,7 @@
       "category": "data",
       "status": "caveats",
       "milestone": "Early",
-      "notes": "Shared extent clones via `cp --reflink` or `FICLONE`. Once indirect, an extent stays indirect and reads take a second btree lookup; only source-file IO options propagate to shared extents.",
+      "notes": "Shared extent clones via `cp --reflink` or `FICLONE`. Once indirect, an extent stays indirect forever and reads take a second btree lookup; converting back to direct extents at refcount 1 is requested in issue #1170. Only source-file IO options propagate to shared extents.",
       "sources": [
         {
           "label": "Manual §2.3",
@@ -396,10 +398,14 @@
         {
           "label": "Changelog 1.37.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        },
+        {
+          "label": "Reflink: convert indirect extents back to direct (#1170)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1170"
         }
       ],
-      "signals": ["reflink", "FICLONE", "MAY_UPDATE_OPTIONS"],
-      "verified": "2026-12-26",
+      "signals": ["reflink", "FICLONE", "MAY_UPDATE_OPTIONS", "indirect extents", "reflink_p"],
+      "verified": "2026-12-28",
       "track": "release"
     },
     {
@@ -447,7 +453,7 @@
       "status": "caveats",
       "milestone": "Early",
       "track": "release",
-      "notes": "`fallocate()` supports allocation, `KEEP_SIZE`, `ZERO_RANGE`, `PUNCH_HOLE|KEEP_SIZE`, `INSERT_RANGE` and `COLLAPSE_RANGE`; `SEEK_DATA`/`SEEK_HOLE` and `FIEMAP` are implemented. 1.39.3 and 1.39.7 fixed silently dropped hole-punch/ZERO_RANGE and snapshot-child hole-punch bugs. Damaged error extents are currently classified as holes by `SEEK_*` and `FIEMAP`.",
+      "notes": "`fallocate()` supports allocation, `KEEP_SIZE`, `ZERO_RANGE`, `PUNCH_HOLE|KEEP_SIZE`, `INSERT_RANGE` and `COLLAPSE_RANGE`, but not `FALLOC_FL_UNSHARE_RANGE` (issue #990). `SEEK_DATA`/`SEEK_HOLE` and `FIEMAP` are implemented. Damaged error extents are currently classified as holes by `SEEK_*` and `FIEMAP`.",
       "sources": [
         {
           "label": "Source: fallocate dispatch",
@@ -468,6 +474,10 @@
         {
           "label": "Changelog 1.39.7",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.7/Changelog.mdwn"
+        },
+        {
+          "label": "FALLOC_FL_UNSHARE_RANGE support (#990)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/990"
         }
       ],
       "signals": [
@@ -477,9 +487,11 @@
         "SEEK_DATA",
         "SEEK_HOLE",
         "FIEMAP",
-        "ZERO_RANGE"
+        "ZERO_RANGE",
+        "FALLOC_FL_UNSHARE_RANGE",
+        "UNSHARE_RANGE"
       ],
-      "verified": "2026-12-27"
+      "verified": "2026-12-28"
     },
     {
       "id": "per-file-options",
@@ -520,7 +532,7 @@
       "category": "snapshots",
       "status": "stable",
       "milestone": "Early",
-      "notes": "Independent directory trees; create and delete subvolumes with `bcachefs subvolume`. `subvolume list`, `list-snapshots` and recursive `-R` listing are implemented; recursive snapshot creation is still missing.",
+      "notes": "Independent directory trees; create and delete subvolumes with `bcachefs subvolume`. `subvolume list`, `list-snapshots` and recursive `-R` listing are implemented; recursive snapshot creation is still missing. 1.40.2 regressed subvolume ioctls for absolute `AT_FDCWD` paths with `EXDEV` (issue #1303); use a relative path with the parent dirfd.",
       "sources": [
         {
           "label": "Manual §2.4",
@@ -537,10 +549,14 @@
         {
           "label": "Subvolume list code",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/src/commands/subvolume.rs#L739-L752"
+        },
+        {
+          "label": "1.40.2: subvolume ioctls reject absolute AT_FDCWD paths (#1303)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1303"
         }
       ],
-      "signals": ["subvolume", "subvolume list", "list-snapshots"],
-      "verified": "2026-12-27",
+      "signals": ["subvolume", "subvolume list", "list-snapshots", "AT_FDCWD", "EXDEV"],
+      "verified": "2026-12-28",
       "track": "release",
       "docConflict": "The manual says recursively listing subvolumes is still unimplemented; bcachefs(8) and `subvolume.rs` implement `subvolume list -R/--recursive` and `list-snapshots -R` in 1.40.2."
     },
@@ -550,7 +566,7 @@
       "category": "snapshots",
       "status": "caveats",
       "milestone": "Early",
-      "notes": "Key-versioned snapshots are writable by default and can be snapshotted again; `-r` makes read-only snapshots. Very cheap to create, limited mainly by disk space. Recursive snapshot creation is still unimplemented.",
+      "notes": "Key-versioned snapshots are writable by default and can be snapshotted again; `-r` makes read-only snapshots. Very cheap to create, limited mainly by disk space. Recursive snapshot creation is still unimplemented, and listing a directory with more than about 1000 snapshots can hang or crash the driver (issue #1327, trans path overflow).",
       "sources": [
         {
           "label": "Manual §2.4",
@@ -559,10 +575,20 @@
         {
           "label": "Changelog 1.39.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.39.0/Changelog.mdwn"
+        },
+        {
+          "label": "ls with >1000 snapshots crashes/hangs (#1327)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1327"
         }
       ],
-      "signals": ["snapshot", "snapshots", "snapshot_tree"],
-      "verified": "2026-12-26",
+      "signals": [
+        "snapshot",
+        "snapshots",
+        "snapshot_tree",
+        "1000 snapshots",
+        "trans path overflow"
+      ],
+      "verified": "2026-12-28",
       "track": "release"
     },
     {
@@ -801,9 +827,9 @@
       "id": "scrub",
       "name": "Scrub & read repair",
       "category": "devices",
-      "status": "stable",
+      "status": "caveats",
       "milestone": "Early",
-      "notes": "Scrub walks devices in LBA order, verifies checksums and repairs from replicas or erasure-coding parity. Nocow data has no checksums and cannot be scrubbed.",
+      "notes": "Scrub walks devices in LBA order, verifies checksums and repairs from replicas or erasure-coding parity. Nocow data has no checksums and cannot be scrubbed. Open issues #1316/#1319 report scrub counting unrepairable damage as corrected, or stopping at an unreadable btree leaf while still reporting completion (seen on v1.40.2 and testing).",
       "sources": [
         {
           "label": "Manual §4.6.2",
@@ -816,10 +842,18 @@
         {
           "label": "Manual §2.1.4 (nocow)",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Scrub stops at unreadable btree leaf, says complete (#1319)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1319"
+        },
+        {
+          "label": "Scrub counts unrepairable metadata damage as corrected (#1316)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1316"
         }
       ],
-      "signals": ["scrub", "read repair", "self-healing"],
-      "verified": "2026-12-26",
+      "signals": ["scrub", "read repair", "self-healing", "scrub complete", "checkpoint-file"],
+      "verified": "2026-12-28",
       "track": "release"
     },
     {
@@ -1160,7 +1194,7 @@
       "category": "compat",
       "status": "caveats",
       "milestone": "1.39.7",
-      "notes": "`bcachefs mount -o fuse` runs the filesystem in a userspace daemon, tested in CI with xfstests. It is a solid recovery option, not a performance or full-feature replacement for the in-kernel driver. Older 1.38.x builds had a FUSE readdir loop (fixed by 1.40.2); container mounts also need `/dev/fuse` and mount capability.",
+      "notes": "`bcachefs mount -o fuse` runs the filesystem in a userspace daemon, tested in CI with xfstests. It is a solid recovery option, not a performance or full-feature replacement for the in-kernel driver. Older 1.38.x builds had a FUSE readdir loop (fixed by 1.40.2); the FreeBSD port can hang on `umount -f` (issue #1234).",
       "sources": [
         {
           "label": "Changelog 1.39.7",
@@ -1169,10 +1203,14 @@
         {
           "label": "Source: FUSE readdir cookie fix",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/dirent.rs#L452-L478"
+        },
+        {
+          "label": "FreeBSD FUSE: daemon hangs on umount -f (#1234)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1234"
         }
       ],
-      "signals": ["FUSE", "fuseblk", "fuse daemon"],
-      "verified": "2026-12-27",
+      "signals": ["FUSE", "fuseblk", "fuse daemon", "umount -f", "FUSE_DESTROY"],
+      "verified": "2026-12-28",
       "track": "release"
     },
     {
@@ -1348,15 +1386,23 @@
       "category": "roadmap",
       "status": "not-implemented",
       "milestone": "Not yet",
-      "notes": "Roadmap idea: a per-directory option that clears contents on mount and makes fsync a no-op.",
+      "notes": "Roadmap idea: a per-directory option that clears contents on mount and makes fsync a no-op. Still not implemented; issues #882 (design: disable fsync, discard contents on recovery) and #1030 track it, neither in 1.40.2 nor on master.",
       "sources": [
         {
           "label": "Roadmap",
           "url": "https://bcachefs.org/Roadmap/"
+        },
+        {
+          "label": "tmpdir option: disable fsync, discard on recovery (#882)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/882"
+        },
+        {
+          "label": "Is tmpdir support on the way? (#1030)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1030"
         }
       ],
-      "signals": ["tmpdir"],
-      "verified": "2026-12-26",
+      "signals": ["tmpdir", "tmpdir support"],
+      "verified": "2026-12-28",
       "track": "roadmap"
     },
     {
@@ -1454,15 +1500,23 @@
       "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
-      "notes": "Listed on the wishlist; not implemented in the reference release.",
+      "notes": "Listed on the wishlist; not implemented in the reference release. An open PR (#787) adds armoured swapfile support via `SWP_FS_OPS`, but it is not part of 1.40.2.",
       "sources": [
         {
           "label": "Wishlist",
           "url": "https://bcachefs.org/Wishlist/"
+        },
+        {
+          "label": "RFE: swap file support (#950)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/950"
+        },
+        {
+          "label": "PR: armoured swapfile support (#787)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/pull/787"
         }
       ],
-      "signals": ["swapfile", "swap file"],
-      "verified": "2026-12-26",
+      "signals": ["swapfile", "swap file", "SWP_FS_OPS", "swapfile support"],
+      "verified": "2026-12-28",
       "track": "wishlist"
     },
     {
@@ -1522,15 +1576,19 @@
       "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
-      "notes": "Wishlist: authenticated encryption such as AES-SIV or HS1-SIV that tolerates nonce reuse, especially with external snapshots or externally managed storage.",
+      "notes": "Wishlist: authenticated encryption such as AES-SIV, HS1-SIV or AES-GCM-SIV that tolerates nonce reuse, especially with external snapshots or externally managed storage. Issue #1165 proposes AES-GCM-SIV as a drop-in ChaCha20-Poly1305 replacement.",
       "sources": [
         {
           "label": "Wishlist",
           "url": "https://bcachefs.org/Wishlist/"
+        },
+        {
+          "label": "RFE: AES-GCM-SIV encryption (#1165)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1165"
         }
       ],
-      "signals": ["nonce-misuse", "AES-SIV", "HS1-SIV"],
-      "verified": "2026-12-27",
+      "signals": ["nonce-misuse", "AES-SIV", "HS1-SIV", "AES-GCM-SIV", "nonce-misuse-resistant"],
+      "verified": "2026-12-28",
       "track": "wishlist"
     },
     {
@@ -1837,15 +1895,78 @@
       "status": "not-implemented",
       "milestone": "Not yet",
       "track": "wishlist",
-      "notes": "Developer wish: add AES-GCM as an alternative AEAD to the current ChaCha20 / Poly1305, for lower overhead on modern hardware. The 1.40.2 release only provides filesystem-wide ChaCha20 / Poly1305; see Encryption for its current caveats.",
+      "notes": "Developer wish: add AES-GCM as an alternative AEAD to the current ChaCha20 / Poly1305, for lower overhead on modern hardware. Issue #1165 also asks for AES-GCM-SIV, a nonce-misuse-resistant drop-in variant. The 1.40.2 release only provides filesystem-wide ChaCha20 / Poly1305.",
       "sources": [
         {
           "label": "Developer comment",
           "url": "https://www.reddit.com/r/bcachefs/comments/1yc1hls/comment/19tm24z5wakg1/"
+        },
+        {
+          "label": "RFE: AES-GCM-SIV encryption (#1165)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1165"
         }
       ],
-      "signals": ["AES-GCM", "GCM", "AEAD"],
-      "verified": "2026-12-27"
+      "signals": ["AES-GCM", "GCM", "AEAD", "AES-GCM-SIV"],
+      "verified": "2026-12-28"
+    },
+    {
+      "category": "wishlist",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "track": "wishlist",
+      "verified": "2026-12-28",
+      "id": "resumable-scrub",
+      "name": "Resumable scrub",
+      "notes": "Wishlist: scrub progress is not persisted, so an interrupted scrub restarts from the beginning. Issue #1040 requests resumable scrub; draft PR #740 adds `bcachefs scrub --checkpoint-file`, but it is not in 1.40.2.",
+      "sources": [
+        {
+          "label": "Resumable scrub and persistent progress (#1040)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1040"
+        },
+        {
+          "label": "PR: scrub checkpoint resume (#740)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/pull/740"
+        }
+      ],
+      "signals": ["checkpoint-file", "resumable scrub", "scrub progress"]
+    },
+    {
+      "category": "wishlist",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "track": "wishlist",
+      "verified": "2026-12-28",
+      "id": "per-subvolume-keys",
+      "name": "Per-subvolume encryption keys",
+      "notes": "Wishlist: encryption is whole-filesystem only, with one key in the kernel keyring. Issue #1034 asks for separate keys per subvolume so subvolumes can be locked and unlocked independently, e.g. per user on a NAS.",
+      "sources": [
+        {
+          "label": "Per-subvolume encryption keys (#1034)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1034"
+        }
+      ],
+      "signals": [
+        "per-subvolume encryption",
+        "per-subvolume keys",
+        "separate encryption keys per subvolume"
+      ]
+    },
+    {
+      "category": "wishlist",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "track": "wishlist",
+      "verified": "2026-12-28",
+      "id": "per-device-read-preference",
+      "name": "Per-device read preference",
+      "notes": "Wishlist: replicas are read from multiple devices in parallel, which can be slower than the fastest device alone on mixed HDD/SSD pools. Issue #1310 asks for a per-device read preference or weight; the preference logic exists for reconcile but not for normal reads.",
+      "sources": [
+        {
+          "label": "Per-device read preference / weight (#1310)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/issues/1310"
+        }
+      ],
+      "signals": ["read preference", "soft_require_read_device", "ptr_better"]
     }
   ],
   "quirks": [

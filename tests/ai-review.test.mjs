@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { applyAIProposals, extractJsonObject, renderPrBody } from "../scripts/ai-review.mjs";
 
 const realData = JSON.parse(readFileSync(new URL("../data/status.json", import.meta.url), "utf8"));
+const TODAY = realData.meta.updated;
 
 describe("AI review response parsing", () => {
   test("extracts a JSON object from fenced or prose-wrapped output", () => {
@@ -43,7 +44,7 @@ describe("AI proposal application", () => {
     const result = applyAIProposals(
       realData,
       { summary: "One update.", proposals: [validProposal] },
-      { today: "2026-12-27" },
+      { today: TODAY },
     );
     expect(result.changes).toHaveLength(1);
     expect(result.skipped).toHaveLength(0);
@@ -52,8 +53,8 @@ describe("AI proposal application", () => {
     expect(feature.status).toBe("caveats");
     expect(feature.notes).toBe("Tested proposal for journal replica behaviour.");
     expect(feature.sources).toEqual(validProposal.proposedSources);
-    expect(feature.verified).toBe("2026-12-27");
-    expect(result.data.meta.updated).toBe("2026-12-27");
+    expect(feature.verified).toBe(TODAY);
+    expect(result.data.meta.updated).toBe(TODAY);
   });
 
   test("skips uncited, unknown, invalid and no-op proposals", () => {
@@ -87,7 +88,7 @@ describe("AI proposal application", () => {
       ],
     ];
     for (const [proposal, reason] of cases) {
-      const result = applyAIProposals(realData, { proposals: [proposal] }, { today: "2026-12-27" });
+      const result = applyAIProposals(realData, { proposals: [proposal] }, { today: TODAY });
       expect(result.changes).toEqual([]);
       expect(result.skipped).toHaveLength(1);
       expect(result.skipped[0].id).toBe(proposal.id);
@@ -101,7 +102,7 @@ describe("AI proposal application", () => {
       realData,
       { summary: "Summary", proposals: [validProposal] },
       {
-        today: "2026-12-27",
+        today: TODAY,
       },
     );
     const body = renderPrBody(
