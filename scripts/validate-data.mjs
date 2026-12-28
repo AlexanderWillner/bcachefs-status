@@ -182,6 +182,27 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
     checkLinkList(errors, "meta.facts", meta.facts, { requireUrl: false });
   checkLinkList(errors, "meta.links", meta.links);
 
+  if (!Array.isArray(data.quirks) || data.quirks.length === 0) {
+    errors.push("quirks must be a non-empty array");
+  } else {
+    const quirkIds = new Set();
+    data.quirks.forEach((quirk, index) => {
+      const at = `quirks[${index}]`;
+      if (!isPlainObject(quirk)) {
+        errors.push(`${at} must be an object`);
+        return;
+      }
+      if (typeof quirk.id !== "string" || !SLUG.test(quirk.id))
+        errors.push(`${at}.id must be a slug`);
+      else if (quirkIds.has(quirk.id)) errors.push(`${at}.id is duplicated`);
+      else quirkIds.add(quirk.id);
+      if (!isNonEmptyString(quirk.title)) errors.push(`${at}.title must be a non-empty string`);
+      if (!isNonEmptyString(quirk.body)) errors.push(`${at}.body must be a non-empty string`);
+      else if (quirk.body.length > 620) errors.push(`${at}.body is longer than 620 characters`);
+      checkLinkList(errors, `${at}.sources`, quirk.sources);
+    });
+  }
+
   const sourceKindIds = [];
   if (!Array.isArray(meta.sourceKinds) || meta.sourceKinds.length === 0) {
     errors.push("meta.sourceKinds must be a non-empty array");

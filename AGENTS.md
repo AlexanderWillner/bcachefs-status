@@ -69,7 +69,8 @@ primary upstream evidence.
   documentation, official wiki page and source evidence.
 - Keep `release`, `master`, `roadmap` and `wishlist` tracks separate. Resolve
   documentation conflicts through release changelog/source code and record them
-  in `docConflict`; keep `sources` primary and classify them by URL.
+  in `docConflict`; keep `sources` primary and classify them by URL. Add verified
+  non-obvious behaviours to `quirks` with source links.
 - Treat the output of an AI review as untrusted proposals. Open every cited
   line, reject unsupported claims and apply accepted changes manually to
   `data/status.json`.

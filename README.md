@@ -64,7 +64,9 @@ LICENSE                      GPL-2.0, same license as bcachefs
 `Master` (unreleased master work), `Roadmap` (official Roadmap work) and
 `Wishlist` (Wishlist and FAQ ideas). `meta.sourceKinds` weights source links by
 colour: changelog and code, manual/man page, official wiki, external. Resolved
-documentation contradictions appear inline when `docConflict` is set.
+documentation contradictions appear inline when `docConflict` is set. Feature
+rows default to one compact line with notes and sources in an expandable
+details control; verified non-obvious behaviours live in the `quirks` section.
 
 `meta.milestones` controls the order and labels of the release timeline and the
 version filter (`Early` for features present before 1.37, `1.4.0`, `1.37.0`,

@@ -22,6 +22,11 @@ status page project, not to bcachefs.
 - Resolved conflicts include the 1.40.2 man page's old `data_replicas` cap,
   recursive subvolume listing, failure domains, online fsck, zoned devices,
   implemented Wishlist entries and the 1.40.2 bindgen packaging change.
+- Compact one-line feature rows with expandable notes, conflicts and sources.
+- Behaviour quirks section documenting hash-ordered directory entries (`find`)
+  and same-inode/same-`st_dev` snapshot accounting (`du`), with source links.
+- Corrected the stale manual claim about `bcachefs downgrade`: 1.40.2 has no such
+  subcommand and `version_upgrade=incompatible` is one-way.
 - Completed coverage audit against official Roadmap, Wishlist, FAQ, manual,
   changelog and source: added container filesystem mode, cloud storage
   management, Wishlist features and implemented per-file IO options and explicit

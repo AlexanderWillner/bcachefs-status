@@ -1067,7 +1067,7 @@ h2 {
 
 .feature-table tbody th,
 .feature-table tbody td {
-  padding: 1rem 0.75rem;
+  padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
@@ -1099,6 +1099,56 @@ h2 {
   font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.row-details summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.55rem;
+  min-height: 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.row-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.row-details summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.row-details[open] summary::before {
+  content: "−";
+}
+
+.row-details summary:hover {
+  color: var(--ink);
+}
+
+.row-details-meta {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+.row-details-body {
+  margin-top: 0.55rem;
 }
 
 .note {
@@ -1249,6 +1299,57 @@ h2 {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.08rem;
   }
+}
+
+/* Quirks */
+
+.quirks {
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.quirks .section-head {
+  gap: 1rem;
+}
+
+.section-note {
+  max-width: 62rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.quirk-list {
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.quirk {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+  gap: 0.75rem 2.5rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.quirk-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.quirk-body p {
+  max-inline-size: 62ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.quirk-body .row-sources {
+  margin-top: 0.55rem;
 }
 
 /* Upgrades */
@@ -1521,6 +1622,11 @@ h2 {
 
   .roadmap-details .roadmap-features {
     margin: 0.85rem 0 0;
+  }
+
+  .quirk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
   }
 }
 

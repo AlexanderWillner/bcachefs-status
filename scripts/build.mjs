@@ -212,8 +212,8 @@ function renderSourceKinds(meta) {
     .join("");
 }
 
-function renderSources(feature, sourceKinds) {
-  const links = feature.sources
+function renderSourceLinks(sources, sourceKinds) {
+  return sources
     .map(({ label, url }) => {
       const kindId = sourceKindForUrl(url);
       const kind = sourceKinds.get(kindId) ?? { label: kindId, definition: "" };
@@ -221,7 +221,25 @@ function renderSources(feature, sourceKinds) {
       return `<a href="${escapeHtml(url)}" data-source-kind="${escapeHtml(kindId)}" title="${escapeHtml(title)}" aria-label="${escapeHtml(`${label} (${kind.label})`)}"><span class="source-dot" data-source-kind="${escapeHtml(kindId)}" aria-hidden="true"></span>${escapeHtml(label)}</a>`;
     })
     .join('<span class="source-sep" aria-hidden="true">·</span>');
-  return `<p class="row-sources"><span class="sources-label">Sources</span>${links}</p>`;
+}
+
+function renderSources(sources, sourceKinds) {
+  return `<p class="row-sources"><span class="sources-label">Sources</span>${renderSourceLinks(sources, sourceKinds)}</p>`;
+}
+
+function renderQuirks(data) {
+  const sourceKinds = new Map(data.meta.sourceKinds.map((kind) => [kind.id, kind]));
+  return data.quirks
+    .map(
+      (quirk) => `<article class="quirk" id="quirk-${escapeHtml(quirk.id)}">
+          <h3 class="quirk-title">${inlineMarkup(quirk.title)}</h3>
+          <div class="quirk-body">
+            <p>${inlineMarkup(quirk.body)}</p>
+            ${renderSources(quirk.sources, sourceKinds)}
+          </div>
+        </article>`,
+    )
+    .join("\n        ");
 }
 
 function renderGroups(data) {
@@ -253,13 +271,20 @@ function renderGroups(data) {
     const conflict = feature.docConflict
       ? `\n                <p class="note-conflict"><strong>Resolved docs conflict:</strong> ${inlineMarkup(feature.docConflict)}</p>`
       : "";
+    const sourceCount = feature.sources.length;
+    const detailMeta = `${sourceCount} ${sourceCount === 1 ? "source" : "sources"}${feature.docConflict ? " · doc conflict" : ""}`;
     return `<tr id="feature-${escapeHtml(feature.id)}" data-feature-row data-status="${escapeHtml(feature.status)}" data-category="${escapeHtml(feature.category)}" data-track="${escapeHtml(feature.track)}" data-milestone="${escapeHtml(milestone?.id ?? "")}" data-available="${milestone?.released === false ? "false" : "true"}" data-search="${escapeHtml(searchText)}">
               <th scope="row"><span class="feature-name">${inlineMarkup(feature.name)}</span></th>
               <td class="cell-status" data-label="Status"><span class="status" data-status="${escapeHtml(feature.status)}"><span class="status-dot" aria-hidden="true"></span><span class="status-label">${escapeHtml(statusLabel)}</span></span></td>
               <td class="cell-since" data-label="Since"><span class="milestone"${milestoneTitle}>${escapeHtml(feature.milestone)}</span></td>
-              <td class="cell-notes" data-label="Notes">
-                <p class="note">${inlineMarkup(feature.notes)}</p>${conflict}
-                ${renderSources(feature, sourceKinds)}
+              <td class="cell-notes" data-label="Details">
+                <details class="row-details">
+                  <summary><span class="row-details-label">Notes &amp; sources</span><span class="row-details-meta">· ${escapeHtml(detailMeta)}</span></summary>
+                  <div class="row-details-body">
+                    <p class="note">${inlineMarkup(feature.notes)}</p>${conflict}
+                    ${renderSources(feature.sources, sourceKinds)}
+                  </div>
+                </details>
               </td>
             </tr>`;
   };
@@ -291,7 +316,7 @@ function renderGroups(data) {
                 <th scope="col">Feature</th>
                 <th scope="col">Status</th>
                 <th scope="col">Since</th>
-                <th scope="col">Notes &amp; limits</th>
+                <th scope="col">Notes &amp; sources</th>
               </tr>
             </thead>
             <tbody>
@@ -339,6 +364,7 @@ export function renderPage(data, template) {
     SOURCE_KEY: renderSourceKey(meta),
     SOURCE_KINDS: renderSourceKinds(meta),
     GROUPS: renderGroups(data),
+    QUIRKS: renderQuirks(data),
     LINKS: renderLinkList(meta.links),
   };
 

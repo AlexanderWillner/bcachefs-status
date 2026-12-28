@@ -84,13 +84,15 @@ describe("validateStatusData", () => {
     expect(errors.some((error) => error.includes(".date must be an ISO date"))).toBe(true);
   });
 
-  test("rejects invalid tracks, source kinds and doc conflicts", () => {
+  test("rejects invalid tracks, source kinds, doc conflicts and quirks", () => {
     const data = clone();
     data.meta.sourceKinds = data.meta.sourceKinds.filter((kind) => kind.id !== "wiki");
     data.meta.tracks = data.meta.tracks.filter((track) => track.id !== "wishlist");
     data.features[0].track = "release";
     data.features[0].milestone = "Master only";
     data.features[0].docConflict = "x".repeat(521);
+    data.quirks[0].sources = [];
+    data.quirks[0].body = "x".repeat(621);
     const errors = validateStatusData(data, { today: "2026-12-27" });
     expect(errors.some((error) => error.includes("meta.sourceKinds must define exactly"))).toBe(
       true,
@@ -101,6 +103,12 @@ describe("validateStatusData", () => {
     ).toBe(true);
     expect(
       errors.some((error) => error.includes("docConflict is longer than 520 characters")),
+    ).toBe(true);
+    expect(
+      errors.some((error) => error.includes("quirks[0].body is longer than 620 characters")),
+    ).toBe(true);
+    expect(
+      errors.some((error) => error.includes("quirks[0].sources must be a non-empty array")),
     ).toBe(true);
   });
 });

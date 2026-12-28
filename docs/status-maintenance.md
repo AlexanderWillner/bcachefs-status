@@ -25,6 +25,7 @@ Top level:
 - `meta.milestones`: ordered timeline entries `{ id, label, detail?, date?, released? }`. Labels drive the version filter and timeline; every label must match at least one feature's `milestone`. `date` is the upstream tag date (ISO date) shown in the timeline and filter. `released: false` marks unreleased milestones (outlined timeline marker, excluded from the `Released by <version>` filter).
 - `meta.facts`: short project facts shown beside the reference release.
 - `meta.links`: primary source links used by the method section.
+- `quirks`: non-empty list of verified non-obvious behaviours `{ id, title, body, sources }`; body maximum 620 characters. Rendered in the Behaviour quirks section with weighted source links.
 - `features`: ordered rows. Each row has:
   - `id`: stable slug.
   - `name`: short feature name.
@@ -163,7 +164,7 @@ When a new `bcachefs-tools` release is tagged:
 - Do not let an AI agent directly modify `data/status.json` or merge without review. The weekly workflow may only commit validated, cited proposals to a bot branch and open a PR; it must never push to `main`, auto-merge or apply uncited proposals.
 - Do not treat missing search hits (`unmatchedSignals`) as a negative status signal; absence of evidence is not evidence of absence.
 - Keep `sources` pointing to upstream primary sources (manual, changelog tag URLs, official docs) rather than secondary write-ups.
-- Source weighting is `code` > `manual` > `wiki` > `external`: release changelogs, tagged source code and commits outrank the manual and man page, which outrank the official wiki/FAQ/Roadmap/Wishlist. Record resolved contradictions in `docConflict` so the renderer shows them in the row; source links are colour-coded and the method section explains the legend.
+- Source weighting is `code` > `manual` > `wiki` > `external`: release changelogs, tagged source code and commits outrank the manual and man page, which outrank the official wiki/FAQ/Roadmap/Wishlist. Record resolved contradictions in `docConflict` so the renderer shows them in the row; source links are colour-coded and the method section explains the legend. Known stale manual claims are called out in Before upgrading, for example the non-existent `bcachefs downgrade` command.
 - Release, master, roadmap and wishlist items live in separate top-level tracks; the filter hides empty tracks. Do not mix wishlist ideas into roadmap commitments or into the release table.
 - Official wiki pages (`bcachefs.org/Roadmap/`, `Wishlist/`, `FAQ/`, and feature pages) are fetched live by the collector, so roadmap and wishlist changes are picked up automatically. Fetch failures appear as warnings in `reports/evidence.json` and the run log; re-run the collector if a page was temporarily unavailable. The inspected release changelog and source remain authoritative for whether a feature is actually implemented in the baseline.
 - Patreon (`patreon.com/cw/bcachefs`) is not part of the evidence collector: posts are dynamically rendered and member-gated, and Patreon's `robots.txt` disallows `/api/` and `/rss/`. Treat it only as an optional manual announcement channel, not as status evidence.

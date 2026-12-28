@@ -1716,5 +1716,45 @@
       "verified": "2026-12-27",
       "track": "wishlist"
     }
+  ],
+  "quirks": [
+    {
+      "id": "readdir-order",
+      "title": "Directory entry order is hash order",
+      "body": "`find` and `ls -U` see directory entries in hash order, not lexical or creation order. Dirents live in the `dirents` btree keyed by the 64-bit hash of the name, and `readdir` walks that key order. Each directory carries its own hash seed, so order differs from other filesystems and can differ between directories; `ls` sorts explicitly, `find` does not.",
+      "sources": [
+        {
+          "label": "Source: dirents hash table",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/dirent.rs#L3-L4"
+        },
+        {
+          "label": "Source: dirent hash",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/dirent.rs#L126-L129"
+        },
+        {
+          "label": "Source: readdir key walk",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/dirent.rs#L491-L525"
+        }
+      ]
+    },
+    {
+      "id": "du-snapshots",
+      "title": "`du` can skip snapshot subvolumes",
+      "body": "Snapshots reuse inode numbers from their source, and all subvolumes report the same filesystem `st_dev`; classic `stat` exposes only that inode number, while the subvolume and snapshot identity lives in the inode key and the separate `statx` `STATX_SUBVOL` field. GNU `du` deduplicates entries by `(st_dev, st_ino)`, so it can treat a snapshot subvolume as already visited. Use `bcachefs subvolume list-snapshots` or `fs usage` for snapshot accounting.",
+      "sources": [
+        {
+          "label": "Source: stat dev/ino and STATX_SUBVOL",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/vfs/attr.rs#L109-L125"
+        },
+        {
+          "label": "Source: snapshot reuses source root inode",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/namei.rs#L151-L161"
+        },
+        {
+          "label": "GNU coreutils du",
+          "url": "https://github.com/coreutils/coreutils/blob/master/src/du.c"
+        }
+      ]
+    }
   ]
 }
