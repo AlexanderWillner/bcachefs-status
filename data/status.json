@@ -1800,6 +1800,40 @@
       "signals": ["export path as a block device", "export a path", "block device use case"],
       "verified": "2026-12-27",
       "track": "wishlist"
+    },
+    {
+      "id": "configurationless-tiering",
+      "name": "Configurationless tiering",
+      "category": "wishlist",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "track": "wishlist",
+      "notes": "Automatic tiering without configuring targets or device labels is not implemented. The developer notes it would need btrees with larger keys, which was infeasible in C and may become possible in Rust; the longer-term goal includes remembering hot/cold history over time. Existing tiering relies on explicit targets and device labels.",
+      "sources": [
+        {
+          "label": "Developer comment",
+          "url": "https://www.reddit.com/r/bcachefs/comments/1yjdtsa/comment/19u17syv82zmo/?context=3"
+        }
+      ],
+      "signals": ["configurationless tiering", "automatic tiering", "hot/cold", "tiering target"],
+      "verified": "2026-12-27"
+    },
+    {
+      "id": "aes-gcm",
+      "name": "AES-GCM encryption",
+      "category": "wishlist",
+      "status": "not-implemented",
+      "milestone": "Not yet",
+      "track": "wishlist",
+      "notes": "Developer wish: add AES-GCM as an alternative AEAD to the current ChaCha20 / Poly1305, for lower overhead on modern hardware. The 1.40.2 release only provides filesystem-wide ChaCha20 / Poly1305; see Encryption for its current caveats.",
+      "sources": [
+        {
+          "label": "Developer comment",
+          "url": "https://www.reddit.com/r/bcachefs/comments/1yc1hls/comment/19tm24z5wakg1/"
+        }
+      ],
+      "signals": ["AES-GCM", "GCM", "AEAD"],
+      "verified": "2026-12-27"
     }
   ],
   "quirks": [
