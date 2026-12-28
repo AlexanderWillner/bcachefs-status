@@ -19,7 +19,9 @@ Top level:
 - `meta.updated`: ISO date of the last data review.
 - `meta.source`: upstream repository URL, release `ref` (tag) and exact 40-character `commit`.
 - `meta.statuses`: ordered status definitions. Exactly these four ids are required: `stable`, `caveats`, `in-progress`, `not-implemented`. Their labels and definitions render in the summary, legend and filters.
-- `meta.categories`: ordered category ids and display names.
+- `meta.categories`: ordered category ids and display names, including functional categories plus `roadmap` and `wishlist`.
+- `meta.sourceKinds`: exactly `code`, `manual`, `wiki`, `external`, ordered by `priority`; definitions drive the on-page source weighting legend and the colours of source links.
+- `meta.tracks`: exactly `release`, `master`, `roadmap`, `wishlist`, ordered top-level sections. Every feature's `track` selects its section; `master` requires `Master only` and a functional category, `roadmap`/`wishlist` require `Not yet` and their matching category, and `release` uses shipped milestones.
 - `meta.milestones`: ordered timeline entries `{ id, label, detail?, date?, released? }`. Labels drive the version filter and timeline; every label must match at least one feature's `milestone`. `date` is the upstream tag date (ISO date) shown in the timeline and filter. `released: false` marks unreleased milestones (outlined timeline marker, excluded from the `Released by <version>` filter).
 - `meta.facts`: short project facts shown beside the reference release.
 - `meta.links`: primary source links used by the method section.
@@ -27,10 +29,12 @@ Top level:
   - `id`: stable slug.
   - `name`: short feature name.
   - `category`: one of `meta.categories[].id`.
+  - `track`: one of `meta.tracks[].id` (`release`, `master`, `roadmap`, `wishlist`).
   - `status`: one of `meta.statuses[].id`.
   - `milestone`: exact `label` from `meta.milestones` (`Early`, `1.4.0`, `1.37.0`, `1.39.0`, `1.39.7`, `1.40.0`, `Master only`, `Not yet`). `Early` covers features present before 1.37; the timeline renders it separately from the chronological release rail.
   - `notes`: concise behaviour, limits and caveats (maximum 520 characters, backticks render as inline code).
-  - `sources`: non-empty list of `{ label, url }` references.
+  - `docConflict` (optional): resolved source contradiction, maximum 520 characters; rendered inline as a resolved documentation conflict. Resolve with release changelog and source code, cite both sides.
+  - `sources`: non-empty list of `{ label, url }` references; URLs are classified by `sourceKindForUrl` (`code`, `manual`, `wiki`, `external`) and coloured by evidence weight.
   - `signals`: non-empty list of search terms used by the evidence collector. Include option names, command names, subsystem terms and changelog phrases.
   - `verified`: ISO date when this row was last checked.
 
@@ -42,6 +46,8 @@ Use this when you already know the change, or when applying accepted proposals.
 
 1. Edit `data/status.json`.
    - Give the factual change a primary source in `sources`.
+   - Choose the `track` (`release`, `master`, `roadmap`, `wishlist`) and keep its category and milestone constraints.
+   - If sources disagree, resolve the conflict through the release changelog and source code, cite both sides and record the resolution in `docConflict`.
    - Adjust `signals` if you added a feature or renamed an option.
    - Update the row's `verified` date and `meta.updated`.
    - For a new reference release, update `meta.baseline` and `meta.source.ref` + `meta.source.commit`.
@@ -157,7 +163,8 @@ When a new `bcachefs-tools` release is tagged:
 - Do not let an AI agent directly modify `data/status.json` or merge without review. The weekly workflow may only commit validated, cited proposals to a bot branch and open a PR; it must never push to `main`, auto-merge or apply uncited proposals.
 - Do not treat missing search hits (`unmatchedSignals`) as a negative status signal; absence of evidence is not evidence of absence.
 - Keep `sources` pointing to upstream primary sources (manual, changelog tag URLs, official docs) rather than secondary write-ups.
-- When the manual and changelog disagree, prefer the release changelog and source. Known example: the manual and man page can lag behind the 1.40 erasure-coding parity changes.
+- Source weighting is `code` > `manual` > `wiki` > `external`: release changelogs, tagged source code and commits outrank the manual and man page, which outrank the official wiki/FAQ/Roadmap/Wishlist. Record resolved contradictions in `docConflict` so the renderer shows them in the row; source links are colour-coded and the method section explains the legend.
+- Release, master, roadmap and wishlist items live in separate top-level tracks; the filter hides empty tracks. Do not mix wishlist ideas into roadmap commitments or into the release table.
 - Official wiki pages (`bcachefs.org/Roadmap/`, `Wishlist/`, `FAQ/`, and feature pages) are fetched live by the collector, so roadmap and wishlist changes are picked up automatically. Fetch failures appear as warnings in `reports/evidence.json` and the run log; re-run the collector if a page was temporarily unavailable. The inspected release changelog and source remain authoritative for whether a feature is actually implemented in the baseline.
 - Patreon (`patreon.com/cw/bcachefs`) is not part of the evidence collector: posts are dynamically rendered and member-gated, and Patreon's `robots.txt` disallows `/api/` and `/rss/`. Treat it only as an optional manual announcement channel, not as status evidence.
 - Do not include secrets or non-public data; the evidence reports and static site are public artifacts.

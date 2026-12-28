@@ -7,6 +7,7 @@ import {
   nextThemeState,
   normalizeText,
   readFilterParams,
+  sourceKindForUrl,
 } from "../assets/status-core.js";
 
 const features = [
@@ -113,6 +114,25 @@ describe("status filtering", () => {
       "in-progress": 0,
       "not-implemented": 0,
     });
+  });
+
+  test("classifies source URLs by evidence strength", () => {
+    expect(
+      sourceKindForUrl("https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/Changelog.mdwn"),
+    ).toBe("code");
+    expect(
+      sourceKindForUrl(
+        "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/data/ec/head.rs#L496-L507",
+      ),
+    ).toBe("code");
+    expect(sourceKindForUrl("https://bcachefs.org/bcachefs-principles-of-operation.pdf")).toBe(
+      "manual",
+    );
+    expect(
+      sourceKindForUrl("https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/bcachefs.8"),
+    ).toBe("manual");
+    expect(sourceKindForUrl("https://bcachefs.org/Roadmap/")).toBe("wiki");
+    expect(sourceKindForUrl("https://gist.github.com/example/abc")).toBe("external");
   });
 
   test("chooses the opposite theme and clears the override when it matches the system", () => {

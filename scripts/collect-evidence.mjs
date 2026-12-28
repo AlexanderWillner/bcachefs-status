@@ -324,7 +324,9 @@ export function buildEvidence(data, repoDir, { wikiFiles = [], wikiWarnings = []
       current: {
         status: feature.status,
         milestone: feature.milestone,
+        track: feature.track,
         notes: feature.notes,
+        docConflict: feature.docConflict,
         sources: feature.sources,
         verified: feature.verified,
       },

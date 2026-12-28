@@ -67,6 +67,9 @@ primary upstream evidence.
 
 - Run `just evidence` (or `bun scripts/collect-evidence.mjs`) to collect
   documentation, official wiki page and source evidence.
+- Keep `release`, `master`, `roadmap` and `wishlist` tracks separate. Resolve
+  documentation conflicts through release changelog/source code and record them
+  in `docConflict`; keep `sources` primary and classify them by URL.
 - Treat the output of an AI review as untrusted proposals. Open every cited
   line, reject unsupported claims and apply accepted changes manually to
   `data/status.json`.

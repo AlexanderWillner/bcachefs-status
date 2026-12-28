@@ -83,4 +83,24 @@ describe("validateStatusData", () => {
     expect(errors.some((error) => error.includes(".released must be a boolean"))).toBe(true);
     expect(errors.some((error) => error.includes(".date must be an ISO date"))).toBe(true);
   });
+
+  test("rejects invalid tracks, source kinds and doc conflicts", () => {
+    const data = clone();
+    data.meta.sourceKinds = data.meta.sourceKinds.filter((kind) => kind.id !== "wiki");
+    data.meta.tracks = data.meta.tracks.filter((track) => track.id !== "wishlist");
+    data.features[0].track = "release";
+    data.features[0].milestone = "Master only";
+    data.features[0].docConflict = "x".repeat(521);
+    const errors = validateStatusData(data, { today: "2026-12-27" });
+    expect(errors.some((error) => error.includes("meta.sourceKinds must define exactly"))).toBe(
+      true,
+    );
+    expect(errors.some((error) => error.includes("meta.tracks must define exactly"))).toBe(true);
+    expect(
+      errors.some((error) => error.includes("track release cannot use an unreleased milestone")),
+    ).toBe(true);
+    expect(
+      errors.some((error) => error.includes("docConflict is longer than 520 characters")),
+    ).toBe(true);
+  });
 });

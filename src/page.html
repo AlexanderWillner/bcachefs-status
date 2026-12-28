@@ -169,6 +169,13 @@
             </div>
           </div>
 
+          <div class="source-key">
+            <span class="source-key-title" id="source-key-title">Source weights</span>
+            <ul class="source-key-list" aria-labelledby="source-key-title">
+              {{SOURCE_KEY}}
+            </ul>
+          </div>
+
           <div id="feature-empty" class="empty-state" hidden>
             <p>No features match the current search and filters.</p>
             <button type="button" class="reset-button" data-reset-filters>Reset filters</button>
@@ -245,8 +252,15 @@
             </p>
             <p>
               Baseline: <strong>bcachefs-tools {{VERSION}}</strong> ({{RELEASED}}, tag commit
-              <code>{{COMMIT_SHORT}}</code>). Master-only work is labelled where noted. When
-              documentation and the changelog disagree, the release changelog and source win.
+              <code>{{COMMIT_SHORT}}</code>). The table separates the release from master-only work,
+              the official Roadmap and the Wishlist.
+            </p>
+            <p>
+              Sources are weighted: release changelogs and source code outrank the manual and man
+              page, which in turn outrank the official wiki for implementation facts. Roadmap,
+              Wishlist and FAQ pages record intent and context. When documents disagree with the
+              code, the release changelog and source win and the resolved conflict is shown in the
+              row.
             </p>
             <p>
               The page is generated from one versioned data file; the status definitions above apply
@@ -258,6 +272,8 @@
             </p>
           </div>
           <div>
+            <h3>Source weighting</h3>
+            <dl class="source-kinds">{{SOURCE_KINDS}}</dl>
             <h3>Sources &amp; further checks</h3>
             <ul class="source-list">
               {{LINKS}}

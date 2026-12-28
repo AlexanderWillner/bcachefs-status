@@ -57,7 +57,11 @@
       },
       {
         "id": "roadmap",
-        "name": "Not implemented & planned"
+        "name": "Roadmap"
+      },
+      {
+        "id": "wishlist",
+        "name": "Wishlist & ideas"
       }
     ],
     "milestones": [
@@ -168,6 +172,54 @@
         "label": "Independent 1.40.1 assessment",
         "url": "https://gist.github.com/colttt/fba8ea4ed773a62ca099396eb32e5c91"
       }
+    ],
+    "sourceKinds": [
+      {
+        "id": "code",
+        "label": "Changelog & code",
+        "priority": 1,
+        "definition": "Release changelogs, tagged source code and upstream commits; strongest evidence for what is implemented."
+      },
+      {
+        "id": "manual",
+        "label": "Manual & man page",
+        "priority": 2,
+        "definition": "Principles of Operation, man pages and repository docs; can lag source and is checked against it."
+      },
+      {
+        "id": "wiki",
+        "label": "Official wiki",
+        "priority": 3,
+        "definition": "bcachefs.org FAQ, Roadmap, Wishlist and feature pages; records intent and context, not release truth."
+      },
+      {
+        "id": "external",
+        "label": "External",
+        "priority": 4,
+        "definition": "Independent write-ups; background context only."
+      }
+    ],
+    "tracks": [
+      {
+        "id": "release",
+        "label": "Release",
+        "definition": "Shipped in the reference release, including documented caveats and partial work."
+      },
+      {
+        "id": "master",
+        "label": "Master",
+        "definition": "Unreleased work on upstream master after the reference release; may change."
+      },
+      {
+        "id": "roadmap",
+        "label": "Roadmap",
+        "definition": "Future work listed on the official bcachefs.org Roadmap; intent, not a release commitment."
+      },
+      {
+        "id": "wishlist",
+        "label": "Wishlist",
+        "definition": "Ideas and unsupported items from the official Wishlist and FAQ; aspirations, not commitments."
+      }
     ]
   },
   "features": [
@@ -189,7 +241,8 @@
         }
       ],
       "signals": ["copy on write", "copy-on-write", "COW filesystem"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "checksums",
@@ -213,7 +266,8 @@
         }
       ],
       "signals": ["checksum", "crc32c", "inline_data_csum"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "inline-data",
@@ -245,7 +299,8 @@
         }
       ],
       "signals": ["inline data", "inline_data", "inline_data_csum"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "compression",
@@ -269,7 +324,8 @@
         }
       ],
       "signals": ["compression", "background_compression", "zstd", "lz4"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "encryption",
@@ -289,7 +345,8 @@
         }
       ],
       "signals": ["encryption", "ChaCha20", "Poly1305", "wide_macs"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "nocow",
@@ -309,7 +366,8 @@
         }
       ],
       "signals": ["nocow", "in-place", "Nocow"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "reflink",
@@ -329,7 +387,8 @@
         }
       ],
       "signals": ["reflink", "FICLONE", "MAY_UPDATE_OPTIONS"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "xattrs-acls",
@@ -349,7 +408,8 @@
         }
       ],
       "signals": ["xattr", "ACL", "Extended attributes"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "quotas",
@@ -365,7 +425,8 @@
         }
       ],
       "signals": ["quota", "project ID", "quota_reserve"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "per-file-options",
@@ -382,6 +443,10 @@
         {
           "label": "bcachefs(8): set-file-option",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/bcachefs.8"
+        },
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
         }
       ],
       "signals": [
@@ -392,7 +457,9 @@
         "per-inode option",
         "per-file option"
       ],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "release",
+      "docConflict": "The Wishlist still lists per-file allocation policies as a wish; the manual and `set-file-option` implement them in the reference release."
     },
     {
       "id": "subvolumes",
@@ -400,7 +467,7 @@
       "category": "snapshots",
       "status": "stable",
       "milestone": "Early",
-      "notes": "Independent directory trees; create and delete subvolumes with `bcachefs subvolume`. `subvolume list` and `list-snapshots` arrived in 1.37.",
+      "notes": "Independent directory trees; create and delete subvolumes with `bcachefs subvolume`. `subvolume list`, `list-snapshots` and recursive `-R` listing are implemented; recursive snapshot creation is still missing.",
       "sources": [
         {
           "label": "Manual §2.4",
@@ -409,10 +476,20 @@
         {
           "label": "Changelog 1.37.0",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.37.0/Changelog.mdwn"
+        },
+        {
+          "label": "bcachefs(8): subvolume list",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/bcachefs.8"
+        },
+        {
+          "label": "Subvolume list code",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/src/commands/subvolume.rs#L739-L752"
         }
       ],
       "signals": ["subvolume", "subvolume list", "list-snapshots"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-27",
+      "track": "release",
+      "docConflict": "The manual says recursively listing subvolumes is still unimplemented; bcachefs(8) and `subvolume.rs` implement `subvolume list -R/--recursive` and `list-snapshots -R` in 1.40.2."
     },
     {
       "id": "snapshots",
@@ -432,7 +509,8 @@
         }
       ],
       "signals": ["snapshot", "snapshots", "snapshot_tree"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "multi-device",
@@ -448,7 +526,8 @@
         }
       ],
       "signals": ["multiple devices", "device sizes", "multi-device"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "replication",
@@ -464,7 +543,8 @@
         }
       ],
       "signals": ["data_replicas", "metadata_replicas", "replication"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "erasure-coding",
@@ -484,7 +564,8 @@
         }
       ],
       "signals": ["erasure cod", "erasure_code", "Reed-Solomon"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "erasure-coding-3-parity",
@@ -508,7 +589,9 @@
         }
       ],
       "signals": ["more than two parity", "parity blocks", "stripe repair", "data_replicas"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-27",
+      "track": "release",
+      "docConflict": "The 1.40.2 man page still says `data_replicas` is capped at 3 with erasure coding, and the Wishlist still lists parity 3+ as a wish; Changelog 1.40.0 and the stripe allocation code allow `data_replicas=4` with three parity blocks."
     },
     {
       "id": "failure-domains",
@@ -525,10 +608,20 @@
         {
           "label": "Manual §9.3",
           "url": "https://bcachefs.org/bcachefs-principles-of-operation.pdf"
+        },
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
+        },
+        {
+          "label": "Failure domain code",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/alloc/disk_groups.rs#L342-L356"
         }
       ],
       "signals": ["failure domain", "failure_domain", "failure-domains"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-27",
+      "track": "release",
+      "docConflict": "The official Roadmap still lists failure domains as needing design; Changelog 1.39.0, the manual and `disk_groups.rs` implement per-device failure domains."
     },
     {
       "id": "journal-replicas",
@@ -548,7 +641,8 @@
         }
       ],
       "signals": ["journal_replicas"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "tiered-caching",
@@ -568,7 +662,8 @@
         }
       ],
       "signals": ["foreground_target", "background_target", "promote_target", "durability=0"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "device-management",
@@ -588,7 +683,8 @@
         }
       ],
       "signals": ["device add", "device remove", "device evacuate", "resize-journal"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "degraded-mount",
@@ -624,7 +720,8 @@
         }
       ],
       "signals": ["degraded", "missing_dev_timeout", "degraded mount"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "split-brain",
@@ -644,7 +741,8 @@
         }
       ],
       "signals": ["splitbrain", "split brain", "vector clock"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "scrub",
@@ -668,7 +766,8 @@
         }
       ],
       "signals": ["scrub", "read repair", "self-healing"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "reconcile",
@@ -684,7 +783,8 @@
         }
       ],
       "signals": ["reconcile", "reconcile wait", "reconcile_pending"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "discard",
@@ -708,7 +808,8 @@
         }
       ],
       "signals": ["discard", "TRIM", "journal_rewind_discard_buffer_percent"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "fsck",
@@ -736,7 +837,8 @@
         }
       ],
       "signals": ["fsck", "recovery pass", "check_inodes"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "online-fsck",
@@ -761,10 +863,16 @@
         {
           "label": "Online fsck path",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/fs/posix/check.rs#L1091-L1145"
+        },
+        {
+          "label": "Roadmap",
+          "url": "https://bcachefs.org/Roadmap/"
         }
       ],
       "signals": ["online fsck", "fix_safe", "PASS_ONLINE"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-27",
+      "track": "release",
+      "docConflict": "The Roadmap lists online fsck as future work; the homepage marks it in progress, and 1.40.2 runs `PASS_ONLINE` passes and `fix_safe` repairs, while full online check-and-repair remains unfinished."
     },
     {
       "id": "journal-rewind",
@@ -792,7 +900,8 @@
         }
       ],
       "signals": ["journal_rewind", "journal rewind", "scrub_recent_journal_entries"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "damage-tracking",
@@ -808,7 +917,8 @@
         }
       ],
       "signals": ["damage", "damage ls", "damage tracking"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "snapshot-safety",
@@ -828,7 +938,8 @@
         }
       ],
       "signals": ["snapshot-inject", "snapshot deletion", "snapshot hardening"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "debugging",
@@ -848,7 +959,8 @@
         }
       ],
       "signals": ["list_journal", "show-super", "debugfs", "kvdb"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "btree-node-scan",
@@ -874,7 +986,8 @@
         "btree bitmap",
         "node scan"
       ],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "master"
     },
     {
       "id": "casefold",
@@ -890,7 +1003,8 @@
         }
       ],
       "signals": ["casefold", "casefolded", "CONFIG_UNICODE"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "inodes-32bit",
@@ -906,7 +1020,8 @@
         }
       ],
       "signals": ["inodes_32bit", "32-bit inode", "bi_inum"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "migration",
@@ -926,7 +1041,8 @@
         }
       ],
       "signals": ["migrate", "migrate-superblock", "FIEMAP"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "images",
@@ -942,7 +1058,8 @@
         }
       ],
       "signals": ["image create", "image update", "bcachefs image"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "fuse-mount",
@@ -958,7 +1075,8 @@
         }
       ],
       "signals": ["FUSE", "fuseblk", "fuse daemon"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "release"
     },
     {
       "id": "rust",
@@ -966,7 +1084,7 @@
       "category": "compat",
       "status": "caveats",
       "milestone": "1.40.0",
-      "notes": "Since 1.40.0, bcachefs and bcachefs-tools are written in Rust; only shims in the vendored kernel Rust support remain in C. Userspace finished in 1.37.0. DKMS needs rustc >= 1.89, rust-src and bindgen; prebuilt modules need no Rust. DKMS refuses RANDSTRUCT kernels, CFI without Rust and vendored Rust on FineIBT.",
+      "notes": "Since 1.40.0, bcachefs and bcachefs-tools are written in Rust; only shims in the vendored kernel Rust support remain in C. Userspace finished in 1.37.0. DKMS needs rustc >= 1.89, rust-src and bindgen (1.40.2 builds bindgen itself; bindgen-cli is no longer needed); prebuilt modules need no Rust. DKMS refuses RANDSTRUCT kernels, CFI without Rust and vendored Rust on FineIBT.",
       "sources": [
         {
           "label": "Changelog 1.40.0",
@@ -979,6 +1097,10 @@
         {
           "label": "Changelog 1.38.7",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.38.7/Changelog.mdwn"
+        },
+        {
+          "label": "Changelog 1.40.2",
+          "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/Changelog.mdwn"
         }
       ],
       "signals": [
@@ -990,9 +1112,11 @@
         "FineIBT",
         "Rust conversion",
         "written in Rust",
-        "vendored Rust"
+        "vendored kernel Rust"
       ],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "release",
+      "docConflict": "Changelog 1.40.0 still says to install `bindgen-cli`; Changelog 1.40.2 says the module builds its own bindgen and `bindgen-cli` is no longer needed."
     },
     {
       "id": "explicit-mount",
@@ -1009,6 +1133,10 @@
         {
           "label": "bcachefs(8): mount",
           "url": "https://github.com/koverstreet/bcachefs-tools/blob/v1.40.2/bcachefs.8"
+        },
+        {
+          "label": "Wishlist",
+          "url": "https://bcachefs.org/Wishlist/"
         }
       ],
       "signals": [
@@ -1019,12 +1147,14 @@
         "mount helper",
         "explicit mount"
       ],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "release",
+      "docConflict": "The Wishlist still asks for fully explicit mount syntax and a userspace mount helper; `mount.bcachefs` and explicit device lists already implement this in 1.40.2."
     },
     {
       "id": "legacy-bcache",
       "name": "Legacy bcache caching",
-      "category": "compat",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "bcachefs does not include the legacy bcache block-device caching layer. Existing bcache cache or backing devices must be reformatted to use bcachefs.",
@@ -1035,7 +1165,8 @@
         }
       ],
       "signals": ["cdev", "bdev", "bcache caching", "reformat bcache", "block-device caching"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "file-leases",
@@ -1055,12 +1186,13 @@
         }
       ],
       "signals": ["F_SETLEASE", "setlease", "file leases", "leases", "oplocks", "knfsd"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "master"
     },
     {
       "id": "dedupe",
       "name": "Data deduplication",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "The FAQ explicitly states bcachefs does not support data deduplication.",
@@ -1071,7 +1203,8 @@
         }
       ],
       "signals": ["deduplication", "dedupe"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "wishlist"
     },
     {
       "id": "send-receive",
@@ -1087,12 +1220,13 @@
         }
       ],
       "signals": ["Send and receive", "send/receive", "send and receive"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "roadmap"
     },
     {
       "id": "zoned-devices",
       "name": "Zoned (ZNS) & SMR devices",
-      "category": "roadmap",
+      "category": "devices",
       "status": "in-progress",
       "milestone": "Master only",
       "notes": "Not in 1.40.2. Master adds direct zoned-device support (`fs/alloc/zones.rs`): format support, zone layout read at mount, sequential zones written by zone append and reset like discard. Sequential zones hold user data only, so metadata needs a non-zoned device; nocow and fallocate stay COW/reservation, and zones smaller than their size are unsupported.",
@@ -1107,7 +1241,9 @@
         }
       ],
       "signals": ["zoned", "SMR", "zone append", "zone reset", "sequential zone", "zones"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "master",
+      "docConflict": "The official Roadmap still lists Zoned/SMR support as planned; master adds format support, zone discovery and zone append writes, but none of it is in 1.40.2."
     },
     {
       "id": "tmpdir",
@@ -1123,7 +1259,8 @@
         }
       ],
       "signals": ["tmpdir"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "roadmap"
     },
     {
       "id": "sub-block-writes",
@@ -1139,7 +1276,8 @@
         }
       ],
       "signals": ["sub-block", "sub block", "smaller than block"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "roadmap"
     },
     {
       "id": "nvram-journal",
@@ -1155,7 +1293,8 @@
         }
       ],
       "signals": ["NVRAM", "journal on NVRAM"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "roadmap"
     },
     {
       "id": "xz-compression",
@@ -1175,7 +1314,8 @@
         }
       ],
       "signals": ["xz compression", "XZ", "xz"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "roadmap"
     },
     {
       "id": "multithreaded-compression",
@@ -1191,7 +1331,8 @@
         }
       ],
       "signals": ["multithreaded compression", "multithreaded"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "roadmap"
     },
     {
       "id": "per-fd-options",
@@ -1207,12 +1348,13 @@
         }
       ],
       "signals": ["per file descriptor", "per process", "per-fd"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "roadmap"
     },
     {
       "id": "swapfile",
       "name": "Swapfile support",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Listed on the wishlist; not implemented in the reference release.",
@@ -1223,7 +1365,8 @@
         }
       ],
       "signals": ["swapfile", "swap file"],
-      "verified": "2026-12-26"
+      "verified": "2026-12-26",
+      "track": "wishlist"
     },
     {
       "id": "container-filesystem-mode",
@@ -1239,7 +1382,8 @@
         }
       ],
       "signals": ["container filesystem", "puzzlefs", "verity support", "container mode"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "roadmap"
     },
     {
       "id": "cloud-storage-management",
@@ -1255,12 +1399,13 @@
         }
       ],
       "signals": ["cloud storage", "fetching/storing data", "external storage callbacks"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "roadmap"
     },
     {
       "id": "seed-devices",
       "name": "Seed devices",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: hard read-only devices that copy-on-write on write (similar to btrfs seed devices), useful as base devices for virtualisation.",
@@ -1271,12 +1416,13 @@
         }
       ],
       "signals": ["seed devices", "seed device", "hard-readonly"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "nonce-misuse-encryption",
       "name": "Nonce-misuse-resistant encryption",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: authenticated encryption such as AES-SIV or HS1-SIV that tolerates nonce reuse, especially with external snapshots or externally managed storage.",
@@ -1287,12 +1433,13 @@
         }
       ],
       "signals": ["nonce-misuse", "AES-SIV", "HS1-SIV"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "secure-delete",
       "name": "Secure delete",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: secure erase of file contents on deletion, weighing implementation pitfalls.",
@@ -1303,12 +1450,13 @@
         }
       ],
       "signals": ["secure delete", "secure erase", "undelete"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "blob-api",
       "name": "Flat blob API",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: a simplified userspace API with no hierarchy, exposing blobs identified by unique integer keys (for example for object-capability systems).",
@@ -1319,12 +1467,13 @@
         }
       ],
       "signals": ["blob API", "unique integer keys", "object-capability", "no hierarchy"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "blob-stream-api",
       "name": "Multi-stream blob API",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: blob API supporting multiple streams per blob, optionally with string identifiers (for example for CephFS OSD backends).",
@@ -1335,12 +1484,13 @@
         }
       ],
       "signals": ["multiple streams", "streams per blob", "string identifiers"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "advanced-caching",
       "name": "Advanced caching algorithms",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: more advanced caching algorithms beyond the current tiered placement options.",
@@ -1351,12 +1501,13 @@
         }
       ],
       "signals": ["advanced caching", "caching algorithms", "flash cache"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "inline-fec",
       "name": "Inline forward error correction",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: inline forward error correction, possibly using a fountain code such as RaptorQ.",
@@ -1367,12 +1518,13 @@
         }
       ],
       "signals": ["forward error correction", "RaptorQ", "fountain code"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "tpm-keyring-keys",
       "name": "Trusted/encrypted keyring keys",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: support trusted or encrypted kernel keyring keys to take advantage of TPMs.",
@@ -1383,12 +1535,13 @@
         }
       ],
       "signals": ["trusted keys", "encrypted keyring keys", "TPM"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "multiple-key-slots",
       "name": "Multiple encryption key slots",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: multiple key slots for two-factor authentication and external keying mechanisms, similar to LUKS2 keyslots.",
@@ -1399,12 +1552,13 @@
         }
       ],
       "signals": ["multiple key slots", "keyslot", "LUKS2"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "ext-attribute-flags",
       "name": "Ext[234] special attribute flags",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: support ext2/3/4 behaviour flags such as `+c` compressed, `+C` nocow, `+s` secure erase and `+u` undelete; bcachefs uses `set-file-option` for its own per-file options.",
@@ -1419,12 +1573,13 @@
         }
       ],
       "signals": ["FS_NOCOW_FL", "FS_COMPR_FL", "chattr", "Ext attributes", "ext2 attributes"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "remote-subvolumes",
       "name": "Remote subvolumes",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: subvolumes confined to a subset of devices that can be deactivated so those devices can be detached without unmounting the filesystem.",
@@ -1435,12 +1590,13 @@
         }
       ],
       "signals": ["remote subvolumes", "remote subvolume"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "multi-device-conversion",
       "name": "Multi-device filesystem conversion",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: conversion of multi-device filesystems, potentially Btrfs via `getfsmap`; current `bcachefs migrate` handles single-device filesystems in place and does not support Btrfs.",
@@ -1460,12 +1616,13 @@
         "btrfs conversion",
         "multi-device migration"
       ],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "filesystem-to-image",
       "name": "Filesystem-to-image conversion",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: convert an existing filesystem into an image file on a bcachefs volume; `bcachefs migrate` currently converts in place to a volume, and `image create` builds an image from a directory tree.",
@@ -1488,12 +1645,13 @@
         "convert filesystem to image",
         "image file conversion"
       ],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "inode-version",
       "name": "i_version inode attribute",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: support the `i_version` inode counter that changes whenever file contents or metadata change, useful for NFSv4, backup tools and indexers.",
@@ -1504,12 +1662,13 @@
         }
       ],
       "signals": ["i_version", "inode version counter", "NFSv4"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "dax",
       "name": "DAX support",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: DAX support to use NVM devices directly and reduce page-cache pressure, while keeping checksums valid on direct writes.",
@@ -1520,12 +1679,13 @@
         }
       ],
       "signals": ["DAX", "direct access", "NVM devices"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "adopt-devices",
       "name": "Adopt existing devices",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: adopt devices by importing their content into an existing filesystem using the existing extents on the old device.",
@@ -1536,12 +1696,13 @@
         }
       ],
       "signals": ["adopting devices", "adopt existing devices", "import devices"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     },
     {
       "id": "export-block-device",
       "name": "Export path as block device",
-      "category": "roadmap",
+      "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
       "notes": "Wishlist: add a command to export a path as a block device for bcache-style use cases.",
@@ -1552,7 +1713,8 @@
         }
       ],
       "signals": ["export path as a block device", "export a path", "block device use case"],
-      "verified": "2026-12-27"
+      "verified": "2026-12-27",
+      "track": "wishlist"
     }
   ]
 }

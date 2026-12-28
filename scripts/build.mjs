@@ -2,7 +2,12 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { countByStatus, normalizeText, STATUS_IDS } from "../assets/status-core.js";
+import {
+  countByStatus,
+  normalizeText,
+  sourceKindForUrl,
+  STATUS_IDS,
+} from "../assets/status-core.js";
 import { validateStatusData } from "./validate-data.mjs";
 
 const projectRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -187,9 +192,34 @@ function renderStats(features, meta) {
   return items.join("\n          ");
 }
 
-function renderSources(feature) {
+function renderSourceKey(meta) {
+  return [...meta.sourceKinds]
+    .sort((a, b) => a.priority - b.priority)
+    .map(
+      (kind) =>
+        `<li class="source-key-item"><span class="source-dot" data-source-kind="${escapeHtml(kind.id)}" aria-hidden="true"></span>${escapeHtml(kind.label)}</li>`,
+    )
+    .join("");
+}
+
+function renderSourceKinds(meta) {
+  return [...meta.sourceKinds]
+    .sort((a, b) => a.priority - b.priority)
+    .map(
+      (kind) =>
+        `<div><dt><span class="source-dot" data-source-kind="${escapeHtml(kind.id)}" aria-hidden="true"></span>${escapeHtml(kind.label)}</dt><dd>${escapeHtml(kind.definition)}</dd></div>`,
+    )
+    .join("");
+}
+
+function renderSources(feature, sourceKinds) {
   const links = feature.sources
-    .map(({ label, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`)
+    .map(({ label, url }) => {
+      const kindId = sourceKindForUrl(url);
+      const kind = sourceKinds.get(kindId) ?? { label: kindId, definition: "" };
+      const title = kind.definition ? `${kind.label}: ${kind.definition}` : kind.label;
+      return `<a href="${escapeHtml(url)}" data-source-kind="${escapeHtml(kindId)}" title="${escapeHtml(title)}" aria-label="${escapeHtml(`${label} (${kind.label})`)}"><span class="source-dot" data-source-kind="${escapeHtml(kindId)}" aria-hidden="true"></span>${escapeHtml(label)}</a>`;
+    })
     .join('<span class="source-sep" aria-hidden="true">·</span>');
   return `<p class="row-sources"><span class="sources-label">Sources</span>${links}</p>`;
 }
@@ -198,46 +228,58 @@ function renderGroups(data) {
   const statusLabels = new Map(data.meta.statuses.map((s) => [s.id, s.label]));
   const categoryNames = new Map(data.meta.categories.map((c) => [c.id, c.name]));
   const milestones = new Map(data.meta.milestones.map((m) => [m.label, m]));
+  const trackLabels = new Map(data.meta.tracks.map((t) => [t.id, t.label]));
+  const sourceKinds = new Map(data.meta.sourceKinds.map((kind) => [kind.id, kind]));
 
-  return data.meta.categories
-    .map((category) => {
-      const features = data.features.filter((feature) => feature.category === category.id);
-      if (features.length === 0) return "";
-      const rows = features
-        .map((feature) => {
-          const statusLabel = statusLabels.get(feature.status);
-          const milestone = milestones.get(feature.milestone);
-          const milestoneDetail = milestone?.detail ?? "";
-          const searchText = normalizeText(
-            [
-              categoryNames.get(feature.category),
-              feature.name,
-              statusLabel,
-              feature.milestone,
-              milestoneDetail,
-              feature.notes,
-              ...feature.sources.map((source) => source.label),
-              ...feature.signals,
-            ].join(" "),
-          );
-          const milestoneTitle = milestoneDetail ? ` title="${escapeHtml(milestoneDetail)}"` : "";
-          return `<tr id="feature-${escapeHtml(feature.id)}" data-feature-row data-status="${escapeHtml(feature.status)}" data-category="${escapeHtml(feature.category)}" data-milestone="${escapeHtml(milestone?.id ?? "")}" data-available="${milestone?.released === false ? "false" : "true"}" data-search="${escapeHtml(searchText)}">
+  const renderFeatureRow = (feature) => {
+    const statusLabel = statusLabels.get(feature.status);
+    const milestone = milestones.get(feature.milestone);
+    const milestoneDetail = milestone?.detail ?? "";
+    const searchText = normalizeText(
+      [
+        trackLabels.get(feature.track),
+        categoryNames.get(feature.category),
+        feature.name,
+        statusLabel,
+        feature.milestone,
+        milestoneDetail,
+        feature.notes,
+        feature.docConflict,
+        ...feature.sources.map((source) => source.label),
+        ...feature.signals,
+      ].join(" "),
+    );
+    const milestoneTitle = milestoneDetail ? ` title="${escapeHtml(milestoneDetail)}"` : "";
+    const conflict = feature.docConflict
+      ? `\n                <p class="note-conflict"><strong>Resolved docs conflict:</strong> ${inlineMarkup(feature.docConflict)}</p>`
+      : "";
+    return `<tr id="feature-${escapeHtml(feature.id)}" data-feature-row data-status="${escapeHtml(feature.status)}" data-category="${escapeHtml(feature.category)}" data-track="${escapeHtml(feature.track)}" data-milestone="${escapeHtml(milestone?.id ?? "")}" data-available="${milestone?.released === false ? "false" : "true"}" data-search="${escapeHtml(searchText)}">
               <th scope="row"><span class="feature-name">${inlineMarkup(feature.name)}</span></th>
               <td class="cell-status" data-label="Status"><span class="status" data-status="${escapeHtml(feature.status)}"><span class="status-dot" aria-hidden="true"></span><span class="status-label">${escapeHtml(statusLabel)}</span></span></td>
               <td class="cell-since" data-label="Since"><span class="milestone"${milestoneTitle}>${escapeHtml(feature.milestone)}</span></td>
               <td class="cell-notes" data-label="Notes">
-                <p class="note">${inlineMarkup(feature.notes)}</p>
-                ${renderSources(feature)}
+                <p class="note">${inlineMarkup(feature.notes)}</p>${conflict}
+                ${renderSources(feature, sourceKinds)}
               </td>
             </tr>`;
-        })
-        .join("\n            ");
+  };
 
-      return `<section class="feature-group" id="category-${escapeHtml(category.id)}" data-category-section>
-        <h3 class="group-title" id="category-${escapeHtml(category.id)}-title">${escapeHtml(category.name)}</h3>
+  return data.meta.tracks
+    .map((track) => {
+      const trackFeatures = data.features.filter((feature) => feature.track === track.id);
+      if (trackFeatures.length === 0) return "";
+      const categories = data.meta.categories
+        .map((category) => {
+          const features = trackFeatures.filter((feature) => feature.category === category.id);
+          if (features.length === 0) return "";
+          const categoryKey = `${track.id}-${category.id}`;
+          const rows = features.map(renderFeatureRow).join("\n            ");
+
+          return `<section class="feature-group" id="category-${escapeHtml(categoryKey)}" data-category-section>
+        <h4 class="group-title" id="category-${escapeHtml(categoryKey)}-title">${escapeHtml(category.name)}</h4>
         <div class="table-shell">
           <table class="feature-table">
-            <caption class="visually-hidden">${escapeHtml(category.name)} feature status</caption>
+            <caption class="visually-hidden">${escapeHtml(track.label)}: ${escapeHtml(category.name)} feature status</caption>
             <colgroup>
               <col class="col-feature">
               <col class="col-status">
@@ -257,6 +299,20 @@ function renderGroups(data) {
             </tbody>
           </table>
         </div>
+      </section>`;
+        })
+        .filter(Boolean)
+        .join("\n        ");
+      if (!categories) return "";
+      const trackTitle =
+        track.id === "release" ? `${track.label} ${data.meta.baseline.version}` : track.label;
+      const countLabel = `${trackFeatures.length} ${trackFeatures.length === 1 ? "feature" : "features"}`;
+      return `<section class="track-group" id="track-${escapeHtml(track.id)}" data-track-section="${escapeHtml(track.id)}">
+        <header class="track-head">
+          <h3 class="track-title">${escapeHtml(trackTitle)} <span class="track-count">${countLabel}</span></h3>
+          <p class="track-definition">${escapeHtml(track.definition)}</p>
+        </header>
+        ${categories}
       </section>`;
     })
     .filter(Boolean)
@@ -280,6 +336,8 @@ export function renderPage(data, template) {
     MILESTONE_OPTIONS: renderMilestoneOptions(meta),
     ROADMAP_LEGEND: renderRoadmapLegend(meta),
     ROADMAP: renderRoadmap(data),
+    SOURCE_KEY: renderSourceKey(meta),
+    SOURCE_KINDS: renderSourceKinds(meta),
     GROUPS: renderGroups(data),
     LINKS: renderLinkList(meta.links),
   };

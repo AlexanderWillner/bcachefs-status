@@ -72,6 +72,7 @@ const controls = document.querySelector("[data-feature-filters]");
 if (controls) {
   const rows = [...document.querySelectorAll("[data-feature-row]")];
   const sections = [...document.querySelectorAll("[data-category-section]")];
+  const trackSections = [...document.querySelectorAll("[data-track-section]")];
   const searchInput = document.querySelector("#feature-search");
   const statusButtons = [...document.querySelectorAll("[data-status-filter]")];
   const milestoneFilter = document.querySelector("#milestone-filter");
@@ -126,6 +127,11 @@ if (controls) {
     for (const section of sections) {
       const sectionRows = [...section.querySelectorAll("[data-feature-row]")];
       section.hidden = !sectionRows.some((row) => visibleRows.has(row));
+    }
+
+    for (const track of trackSections) {
+      const trackCategories = [...track.querySelectorAll("[data-category-section]")];
+      track.hidden = !trackCategories.some((section) => !section.hidden);
     }
 
     const visibleCount = visibleRows.size;

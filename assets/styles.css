@@ -893,6 +893,61 @@ h2 {
   text-decoration-thickness: 2px;
 }
 
+.source-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.85rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.source-key-title {
+  font-weight: 600;
+}
+
+.source-key-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.source-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.source-dot[data-source-kind="code"] {
+  background: var(--stable);
+}
+
+.source-dot[data-source-kind="manual"] {
+  background: var(--caveats);
+}
+
+.source-dot[data-source-kind="wiki"] {
+  background: var(--progress);
+}
+
+.source-dot[data-source-kind="external"] {
+  background: var(--missing);
+}
+
 .empty-state {
   display: flex;
   flex-wrap: wrap;
@@ -905,6 +960,56 @@ h2 {
 
 .empty-state p {
   margin: 0;
+}
+
+.track-group {
+  margin-top: clamp(3.5rem, 7vw, 5rem);
+  padding-top: clamp(2rem, 4vw, 2.75rem);
+  border-top: 1px solid var(--line-strong);
+}
+
+.track-group:first-child {
+  margin-top: 2.25rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.track-head {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1.75rem;
+}
+
+.track-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+  margin: 0;
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.track-count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.track-definition {
+  max-width: 62rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.track-group .feature-group:first-child {
+  margin-top: 0;
 }
 
 .feature-group {
@@ -1003,6 +1108,21 @@ h2 {
   overflow-wrap: break-word;
 }
 
+.note-conflict {
+  margin: 0.55rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.note-conflict strong {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
 .row-sources {
   display: flex;
   flex-wrap: wrap;
@@ -1022,6 +1142,7 @@ h2 {
 .row-sources a {
   display: inline-flex;
   align-items: center;
+  gap: 0.28rem;
   min-height: 1.5rem;
   padding-inline: 0.15rem;
   color: var(--muted);
@@ -1203,6 +1324,36 @@ h2 {
   margin: 0 0 0.8rem;
   font-size: 1rem;
   font-weight: 600;
+}
+
+.method h3:not(:first-child) {
+  margin-top: 1.75rem;
+}
+
+.source-kinds {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.source-kinds > div {
+  min-width: 0;
+}
+
+.source-kinds dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.source-kinds dd {
+  margin: 0.18rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
 
 .method p {

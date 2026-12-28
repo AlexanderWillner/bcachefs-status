@@ -4,6 +4,8 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REQUIRED_STATUS_IDS = ["stable", "caveats", "in-progress", "not-implemented"];
+export const REQUIRED_SOURCE_KIND_IDS = ["code", "manual", "wiki", "external"];
+export const REQUIRED_TRACK_IDS = ["release", "master", "roadmap", "wishlist"];
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -180,6 +182,61 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
     checkLinkList(errors, "meta.facts", meta.facts, { requireUrl: false });
   checkLinkList(errors, "meta.links", meta.links);
 
+  const sourceKindIds = [];
+  if (!Array.isArray(meta.sourceKinds) || meta.sourceKinds.length === 0) {
+    errors.push("meta.sourceKinds must be a non-empty array");
+  } else {
+    meta.sourceKinds.forEach((kind, index) => {
+      const at = `meta.sourceKinds[${index}]`;
+      if (!isPlainObject(kind)) {
+        errors.push(`${at} must be an object`);
+        return;
+      }
+      if (typeof kind.id !== "string" || !SLUG.test(kind.id))
+        errors.push(`${at}.id must be a slug`);
+      if (isNonEmptyString(kind.id)) sourceKindIds.push(kind.id);
+      if (!isNonEmptyString(kind.label)) errors.push(`${at}.label must be a non-empty string`);
+      if (!isNonEmptyString(kind.definition))
+        errors.push(`${at}.definition must be a non-empty string`);
+      if (!Number.isInteger(kind.priority) || kind.priority < 1)
+        errors.push(`${at}.priority must be a positive integer`);
+    });
+    if (new Set(sourceKindIds).size !== sourceKindIds.length)
+      errors.push("meta.sourceKinds ids must be unique");
+    if (
+      sourceKindIds.length !== REQUIRED_SOURCE_KIND_IDS.length ||
+      REQUIRED_SOURCE_KIND_IDS.some((id) => !sourceKindIds.includes(id))
+    ) {
+      errors.push(`meta.sourceKinds must define exactly: ${REQUIRED_SOURCE_KIND_IDS.join(", ")}`);
+    }
+  }
+
+  const trackIds = [];
+  if (!Array.isArray(meta.tracks) || meta.tracks.length === 0) {
+    errors.push("meta.tracks must be a non-empty array");
+  } else {
+    meta.tracks.forEach((track, index) => {
+      const at = `meta.tracks[${index}]`;
+      if (!isPlainObject(track)) {
+        errors.push(`${at} must be an object`);
+        return;
+      }
+      if (typeof track.id !== "string" || !SLUG.test(track.id))
+        errors.push(`${at}.id must be a slug`);
+      if (isNonEmptyString(track.id)) trackIds.push(track.id);
+      if (!isNonEmptyString(track.label)) errors.push(`${at}.label must be a non-empty string`);
+      if (!isNonEmptyString(track.definition))
+        errors.push(`${at}.definition must be a non-empty string`);
+    });
+    if (new Set(trackIds).size !== trackIds.length) errors.push("meta.tracks ids must be unique");
+    if (
+      trackIds.length !== REQUIRED_TRACK_IDS.length ||
+      REQUIRED_TRACK_IDS.some((id) => !trackIds.includes(id))
+    ) {
+      errors.push(`meta.tracks must define exactly: ${REQUIRED_TRACK_IDS.join(", ")}`);
+    }
+  }
+
   if (!Array.isArray(data.features) || data.features.length === 0) {
     errors.push("features must be a non-empty array");
     return errors;
@@ -191,6 +248,7 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
   const statusSet = new Set(statusIds);
   const categorySet = new Set(categoryIds);
   const milestoneSet = new Set(milestoneLabels);
+  const trackSet = new Set(trackIds);
 
   data.features.forEach((feature, index) => {
     const at = `features[${index}]${isPlainObject(feature) && isNonEmptyString(feature.id) ? ` (${feature.id})` : ""}`;
@@ -207,6 +265,34 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
     if (feature.category !== undefined && categorySet.has(feature.category))
       usedCategories.add(feature.category);
     else errors.push(`${at}.category must reference a defined category`);
+    if (!trackSet.has(feature.track)) {
+      errors.push(`${at}.track must reference a defined track id`);
+    } else {
+      if (feature.track === "master" && feature.milestone !== "Master only")
+        errors.push(`${at}.track master requires milestone "Master only"`);
+      if (
+        feature.track === "release" &&
+        (feature.milestone === "Master only" || feature.milestone === "Not yet")
+      ) {
+        errors.push(`${at}.track release cannot use an unreleased milestone`);
+      }
+      if (
+        feature.track === "master" &&
+        (feature.category === "roadmap" || feature.category === "wishlist")
+      ) {
+        errors.push(`${at}.track master must use a functional category`);
+      }
+      if (feature.track === "roadmap" && feature.category !== "roadmap")
+        errors.push(`${at}.track roadmap requires category "roadmap"`);
+      if (feature.track === "wishlist" && feature.category !== "wishlist")
+        errors.push(`${at}.track wishlist requires category "wishlist"`);
+      if (
+        (feature.track === "roadmap" || feature.track === "wishlist") &&
+        feature.milestone !== "Not yet"
+      ) {
+        errors.push(`${at}.track ${feature.track} requires milestone "Not yet"`);
+      }
+    }
     if (!statusSet.has(feature.status)) errors.push(`${at}.status must be a defined status id`);
     if (!isNonEmptyString(feature.milestone))
       errors.push(`${at}.milestone must be a non-empty string`);
@@ -216,6 +302,12 @@ export function validateStatusData(data, { today = new Date().toISOString().slic
       errors.push(`${at}.milestone must reference a defined milestone label`);
     if (!isNonEmptyString(feature.notes)) errors.push(`${at}.notes must be a non-empty string`);
     else if (feature.notes.length > 520) errors.push(`${at}.notes is longer than 520 characters`);
+    if (feature.docConflict !== undefined) {
+      if (!isNonEmptyString(feature.docConflict))
+        errors.push(`${at}.docConflict must be a non-empty string`);
+      else if (feature.docConflict.length > 520)
+        errors.push(`${at}.docConflict is longer than 520 characters`);
+    }
     checkLinkList(errors, `${at}.sources`, feature.sources);
 
     if (!Array.isArray(feature.signals) || feature.signals.length === 0) {

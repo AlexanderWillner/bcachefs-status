@@ -48,6 +48,22 @@ export function buildFilterParams({ query = "", status = "all", milestone = "all
   return params.toString();
 }
 
+export function sourceKindForUrl(url) {
+  const value = String(url ?? "");
+  if (
+    value.includes("bcachefs-principles-of-operation.pdf") ||
+    /\/bcachefs\.8(?:[#?]|$)/.test(value) ||
+    value.includes("/doc/") ||
+    value.includes("/Documentation/") ||
+    value.includes("bcachefs-docs.readthedocs.io")
+  ) {
+    return "manual";
+  }
+  if (value.startsWith("https://github.com/koverstreet/bcachefs-tools/")) return "code";
+  if (value.startsWith("https://bcachefs.org/")) return "wiki";
+  return "external";
+}
+
 export function countByStatus(features, statusIds = STATUS_IDS) {
   const counts = Object.fromEntries(statusIds.map((id) => [id, 0]));
   for (const feature of features) {

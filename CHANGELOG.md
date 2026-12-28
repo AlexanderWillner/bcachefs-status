@@ -15,6 +15,13 @@ status page project, not to bcachefs.
   from one validated data file.
 - Upstream master commit audit added master-only rows for file leases and forced
   btree node scans (`ignore_btree_bitmap`) and updated zoned-device progress.
+- Top-level tracks separate Release, Master, Roadmap and Wishlist sections.
+- Source links are colour-coded by evidence weight (`code` > `manual` > `wiki` >
+  `external`) with a legend, and resolved documentation contradictions are
+  recorded as `docConflict` on affected rows.
+- Resolved conflicts include the 1.40.2 man page's old `data_replicas` cap,
+  recursive subvolume listing, failure domains, online fsck, zoned devices,
+  implemented Wishlist entries and the 1.40.2 bindgen packaging change.
 - Completed coverage audit against official Roadmap, Wishlist, FAQ, manual,
   changelog and source: added container filesystem mode, cloud storage
   management, Wishlist features and implemented per-file IO options and explicit

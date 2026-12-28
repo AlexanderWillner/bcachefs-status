@@ -51,12 +51,20 @@ LICENSE                      GPL-2.0, same license as bcachefs
 ## Updating status data
 
 1. Edit `data/status.json`. Every feature needs a status (`stable`, `caveats`,
-   `in-progress` or `not-implemented`), a milestone from `meta.milestones`, notes,
-   at least one primary source, search `signals` and a verification date.
+   `in-progress` or `not-implemented`), a track (`release`, `master`, `roadmap`
+   or `wishlist`), a milestone from `meta.milestones`, notes, at least one primary
+   source, search `signals` and a verification date. If sources disagree, resolve
+   it through changelog and code and record it in `docConflict`.
 2. Update `meta.updated`, the feature's `verified` date and `CHANGELOG.md` under
    `[Unreleased]`.
 3. Run `just check` and `just lighthouse`. The build regenerates
    `dist/index.html`; do not edit `dist/` by hand.
+
+`meta.tracks` renders four separate top-level sections: `Release` (in 1.40.2),
+`Master` (unreleased master work), `Roadmap` (official Roadmap work) and
+`Wishlist` (Wishlist and FAQ ideas). `meta.sourceKinds` weights source links by
+colour: changelog and code, manual/man page, official wiki, external. Resolved
+documentation contradictions appear inline when `docConflict` is set.
 
 `meta.milestones` controls the order and labels of the release timeline and the
 version filter (`Early` for features present before 1.37, `1.4.0`, `1.37.0`,
