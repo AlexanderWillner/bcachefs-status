@@ -339,8 +339,7 @@ function renderGroups(data) {
         .filter(Boolean)
         .join("\n        ");
       if (!categories) return "";
-      const trackTitle =
-        track.id === "release" ? `Available in ${data.meta.baseline.version}` : track.label;
+      const trackTitle = track.label;
       const countLabel = `${trackFeatures.length} ${trackFeatures.length === 1 ? "feature" : "features"}`;
       return `<section class="track-group" id="track-${escapeHtml(track.id)}" data-track-section="${escapeHtml(track.id)}">
         <header class="track-head">
