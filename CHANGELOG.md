@@ -91,6 +91,8 @@ status page project, not to bcachefs.
   Performance between Quirks and Upgrade notes).
 - Inline forward error correction row now links the open CRC32C bitflip
   repair PRs #572 and #714 (neither in the 1.40.2 baseline).
+- Timeline "Not yet" block (34 features) is collapsible like Early, so it
+  no longer dominates the page on mobile.
 
 ### Changed
 

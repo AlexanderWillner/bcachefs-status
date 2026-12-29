@@ -141,6 +141,11 @@ function renderRoadmap(data) {
             </div>`;
   };
 
+  const renderCollapsibleFeatures = (milestone, features) => `<details class="roadmap-details">
+              <summary class="roadmap-summary"><span class="roadmap-summary-action"><span class="roadmap-action-show">Show features</span><span class="roadmap-action-hide">Hide features</span><span class="roadmap-toggle" aria-hidden="true"></span></span></summary>
+              <ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${renderFeatureLinks(features)}</ul>
+            </details>`;
+
   const earlyItems = data.meta.milestones
     .filter((milestone) => milestone.id === "early")
     .map((milestone) => {
@@ -148,10 +153,7 @@ function renderRoadmap(data) {
       if (features.length === 0) return "";
       return `<div class="roadmap-early" data-milestone="${escapeHtml(milestone.id)}">
             ${renderMeta(milestone, features)}
-            <details class="roadmap-details">
-              <summary class="roadmap-summary"><span class="roadmap-summary-action"><span class="roadmap-action-show">Show features</span><span class="roadmap-action-hide">Hide features</span><span class="roadmap-toggle" aria-hidden="true"></span></span></summary>
-              <ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${renderFeatureLinks(features)}</ul>
-            </details>
+            ${renderCollapsibleFeatures(milestone, features)}
           </div>`;
     })
     .join("");
@@ -167,9 +169,13 @@ function renderRoadmap(data) {
       if (features.length === 0) return "";
       const itemClass = ["roadmap-item"];
       if (milestone.released === false) itemClass.push("roadmap-item--future");
+      const featuresMarkup =
+        milestone.id === "not-yet"
+          ? renderCollapsibleFeatures(milestone, features)
+          : `<ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${renderFeatureLinks(features)}</ul>`;
       return `<li class="${itemClass.join(" ")}" data-milestone="${escapeHtml(milestone.id)}">
             ${renderMeta(milestone, features)}
-            <ul class="roadmap-features" aria-label="${escapeHtml(milestone.label)} features">${renderFeatureLinks(features)}</ul>
+            ${featuresMarkup}
           </li>`;
     })
     .filter(Boolean)
