@@ -87,6 +87,10 @@ status page project, not to bcachefs.
 - Release timeline now lists the newest release first (unreleased Master
   only and Not yet follow the released milestones, Early stays last);
   stronger H1/H2 contrast and a heavier separator before the Master track.
+- Header navigation now follows the on-page section order (Timeline first,
+  Performance between Quirks and Upgrade notes).
+- Inline forward error correction row now links the open CRC32C bitflip
+  repair PRs #572 and #714 (neither in the 1.40.2 baseline).
 
 ### Changed
 

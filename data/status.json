@@ -6,7 +6,7 @@
       "version": "1.40.2",
       "released": "2026-12-15"
     },
-    "updated": "2026-12-28",
+    "updated": "2026-12-29",
     "source": {
       "repo": "https://github.com/koverstreet/bcachefs-tools",
       "ref": "v1.40.2",
@@ -1669,15 +1669,23 @@
       "category": "wishlist",
       "status": "not-implemented",
       "milestone": "Not yet",
-      "notes": "Wishlist: inline forward error correction, possibly using a fountain code such as RaptorQ.",
+      "notes": "Wishlist: inline forward error correction, possibly using a fountain code such as RaptorQ. A narrower variant - CRC32C syndrome-based single-bit repair - exists as open PRs #572 (original proposal) and #714 (carried and adapted), neither in the 1.40.2 baseline.",
       "sources": [
         {
           "label": "Wishlist",
           "url": "https://bcachefs.org/Wishlist/"
+        },
+        {
+          "label": "PR: CRC32C bitflip repair (#572)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/pull/572"
+        },
+        {
+          "label": "PR: carry CRC32C bitflip repair (#714)",
+          "url": "https://github.com/koverstreet/bcachefs-tools/pull/714"
         }
       ],
-      "signals": ["forward error correction", "RaptorQ", "fountain code"],
-      "verified": "2026-12-27",
+      "signals": ["forward error correction", "RaptorQ", "fountain code", "bitflip repair"],
+      "verified": "2026-12-29",
       "track": "wishlist"
     },
     {
