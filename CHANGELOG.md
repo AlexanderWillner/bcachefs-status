@@ -96,6 +96,10 @@ status page project, not to bcachefs.
 
 ### Changed
 
+- Release track heading now reads "Available in 1.40.2" (features from all
+  milestones present in the reference release, not only 1.40.2 additions), and
+  its definition says "available" instead of "shipped" and "partially
+  implemented work" instead of "partial work".
 - Moved subvolumes and erasure coding from stable to caveats based on open
   upstream issues #1303 (1.40.2 rejects absolute `AT_FDCWD` snapshot-create and
   destroy paths) and #1306 (member evacuation can stop when copygc cannot free

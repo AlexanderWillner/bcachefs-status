@@ -203,7 +203,7 @@
       {
         "id": "release",
         "label": "Release",
-        "definition": "Shipped in the reference release, including documented caveats and partial work."
+        "definition": "Features available in the reference release, including documented caveats and partially implemented work."
       },
       {
         "id": "master",
