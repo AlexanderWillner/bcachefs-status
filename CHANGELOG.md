@@ -81,6 +81,12 @@ status page project, not to bcachefs.
 - Contributor documentation, license, security policy, code of conduct,
   changelog, issue forms and pull request template.
 - `AGENTS.md` with AI collaborator rules and maintenance workflow.
+- Performance section summarizing third-party benchmarks (Phoronix OpenZFS
+  2.4 vs. Bcachefs 1.40 comparison and Bartosz Fenski's modern-fs-benchmark)
+  with workload/hardware caveats; no benchmark result is part of the baseline.
+- Release timeline now lists the newest release first (unreleased Master
+  only and Not yet follow the released milestones, Early stays last);
+  stronger H1/H2 contrast and a heavier separator before the Master track.
 
 ### Changed
 

@@ -117,7 +117,7 @@
           <div class="roadmap-intro">
             <h2 id="roadmap-title">Release timeline</h2>
             <p class="roadmap-note">
-              Features grouped by release, oldest first, with upstream tag dates. Early covers
+              Features grouped by release, newest first, with upstream tag dates. Early covers
               features before 1.37; outlined markers are outside the {{VERSION}} reference release.
             </p>
             <ul class="roadmap-legend" aria-label="Feature status colours">
@@ -196,6 +196,39 @@
             </p>
           </div>
           <div class="quirk-list">{{QUIRKS}}</div>
+        </div>
+      </section>
+
+      <section class="upgrades performance" id="performance" aria-labelledby="performance-title">
+        <div class="shell upgrades-grid">
+          <div>
+            <h2 id="performance-title">Performance</h2>
+          </div>
+          <ul class="upgrade-list">
+            <li>
+              <strong>Results vary by workload, version and hardware.</strong> Phoronix's December
+              2026 comparison (bcachefs 1.40.1 and 1.39.7 against OpenZFS 2.4.5 and the in-tree
+              ext4, F2FS, Btrfs and XFS, freshly formatted with stock mount options) shows mixed
+              results by workload, with 1.40 faster on random reads but slower elsewhere than 1.39.
+              See
+              <a href="https://www.phoronix.com/review/bcachefs-openzfs-2026"
+                >Phoronix: OpenZFS 2.4 vs. Bcachefs 1.40 benchmarks</a
+              >.
+            </li>
+            <li>
+              <strong>Deeper multi-device workloads.</strong> Bartosz Fenski's
+              <a href="https://bartosz.fenski.pl/modern-fs-benchmark/">modern-fs-benchmark</a>
+              goes beyond fresh-format fio: snapshot aging, scrub after injected corruption,
+              reflink, compression, rebuilds and fsync latency under load, across multi-device
+              setups including bcachefs replicas and erasure coding. Its CI profiles use loop
+              devices on shared VMs, so compare shapes and ratios, not absolute numbers.
+            </li>
+            <li>
+              <strong>Read benchmarks in context.</strong> Kernel and tools versions, devices, mount
+              options and dataset shape change the outcome; this page tracks features and their
+              maturity, not speeds, and no benchmark result is part of the reference baseline.
+            </li>
+          </ul>
         </div>
       </section>
 

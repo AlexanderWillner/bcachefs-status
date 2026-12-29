@@ -156,8 +156,12 @@ function renderRoadmap(data) {
     })
     .join("");
 
-  const items = data.meta.milestones
-    .filter((milestone) => milestone.id !== "early")
+  const timelineMilestones = data.meta.milestones.filter((milestone) => milestone.id !== "early");
+  const orderedMilestones = [
+    ...timelineMilestones.filter((milestone) => milestone.released !== false).reverse(),
+    ...timelineMilestones.filter((milestone) => milestone.released === false),
+  ];
+  const items = orderedMilestones
     .map((milestone) => {
       const features = data.features.filter((feature) => feature.milestone === milestone.label);
       if (features.length === 0) return "";
