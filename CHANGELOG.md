@@ -99,6 +99,8 @@ status page project, not to bcachefs.
   layout.
 - Floating Feedback button linking to the GitHub issue chooser for site issues
   and status corrections.
+- Comparison table now shows the date its Btrfs and OpenZFS documentation was
+  checked.
 
 ### Changed
 
@@ -123,6 +125,10 @@ status page project, not to bcachefs.
   instead of a macOS-only Chrome path.
 
 ### Fixed
+
+- Feedback button is hidden when the page is printed.
+- Lighthouse runner retries a theme once when only performance falls below the
+  threshold, avoiding transient CI failures.
 
 - Corrected the inline data limit, format upgrade policy, discard reserve,
   degraded mount and fsck notes against the 1.40.2 source. Added source links

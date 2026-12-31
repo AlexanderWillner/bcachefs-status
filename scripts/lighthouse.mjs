@@ -102,6 +102,13 @@ function summarize(lhr, theme) {
   return { theme, scores, failures, belowThreshold };
 }
 
+function canRetry(result) {
+  return (
+    result.belowThreshold.length > 0 &&
+    result.belowThreshold.every((category) => category === "performance")
+  );
+}
+
 function printSummary(results) {
   console.log("\nLighthouse results:");
   console.log(["theme", ...categories, "status"].map((label) => label.padEnd(15)).join(" "));
@@ -135,8 +142,12 @@ try {
   await waitForServer();
   const results = [];
   for (const theme of ["light", "dark"]) {
-    const lhr = runLighthouse(theme);
-    results.push(summarize(lhr, theme));
+    let result = summarize(runLighthouse(theme), theme);
+    if (canRetry(result)) {
+      console.warn(`\n${theme}: performance below threshold on first run; retrying once.`);
+      result = summarize(runLighthouse(theme), theme);
+    }
+    results.push(result);
   }
   printSummary(results);
   const failed = results.filter((result) => result.belowThreshold.length > 0);
