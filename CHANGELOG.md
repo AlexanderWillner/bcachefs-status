@@ -97,6 +97,8 @@ status page project, not to bcachefs.
   Btrfs and OpenZFS, using compact check/partial/no marks with a legend,
   per-row links to official Btrfs and OpenZFS documentation and a responsive
   layout.
+- Floating Feedback button linking to the GitHub issue chooser for site issues
+  and status corrections.
 
 ### Changed
 
