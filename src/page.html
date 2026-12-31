@@ -231,92 +231,261 @@
                   <tr>
                     <th scope="row">Copy-on-write</th>
                     <td data-label="bcachefs">Yes</td>
-                    <td data-label="Btrfs">Yes</td>
-                    <td data-label="OpenZFS">Yes</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
+                        aria-label="Btrfs documentation: Copy-on-write"
+                        >Yes</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Copy-on-write.html"
+                        aria-label="OpenZFS documentation: Copy-on-write"
+                        >Yes</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Data &amp; metadata checksums</th>
                     <td data-label="bcachefs">Yes</td>
-                    <td data-label="Btrfs">Yes</td>
-                    <td data-label="OpenZFS">Yes</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Checksumming.html"
+                        aria-label="Btrfs documentation: Checksumming"
+                        >Yes</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Checksums.html"
+                        aria-label="OpenZFS documentation: Checksums"
+                        >Yes</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Snapshots &amp; subvolumes</th>
                     <td data-label="bcachefs">Yes (writable snapshots)</td>
-                    <td data-label="Btrfs">Yes (subvolumes)</td>
-                    <td data-label="OpenZFS">Yes (datasets)</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Subvolumes.html"
+                        aria-label="Btrfs documentation: Subvolumes and snapshots"
+                        >Yes (subvolumes)</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Datasets/Snapshots%20and%20Clones.html"
+                        aria-label="OpenZFS documentation: Snapshots and clones"
+                        >Yes (datasets)</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Reflinks / block cloning</th>
                     <td data-label="bcachefs">Yes (indirect extents)</td>
-                    <td data-label="Btrfs">Yes</td>
-                    <td data-label="OpenZFS">Yes (2.2+)</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Reflink.html"
+                        aria-label="Btrfs documentation: Reflink"
+                        >Yes</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Block%20Cloning.html"
+                        aria-label="OpenZFS documentation: Block cloning"
+                        >Yes (block cloning)</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Transparent compression</th>
                     <td data-label="bcachefs">Yes</td>
-                    <td data-label="Btrfs">Yes</td>
-                    <td data-label="OpenZFS">Yes</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Compression.html"
+                        aria-label="Btrfs documentation: Compression"
+                        >Yes</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Compression.html"
+                        aria-label="OpenZFS documentation: Compression"
+                        >Yes</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Encryption</th>
                     <td data-label="bcachefs">Yes (whole FS)</td>
-                    <td data-label="Btrfs">No native (dm-crypt)</td>
-                    <td data-label="OpenZFS">Yes (per dataset)</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.wiki.kernel.org/index.php/FAQ"
+                        aria-label="Btrfs FAQ: Does Btrfs support encryption?"
+                        >No native (dm-crypt)</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Encryption.html"
+                        aria-label="OpenZFS documentation: Native encryption"
+                        >Yes (per dataset)</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Multi-device pools</th>
                     <td data-label="bcachefs">Yes</td>
-                    <td data-label="Btrfs">Yes</td>
-                    <td data-label="OpenZFS">Yes</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
+                        aria-label="Btrfs documentation: Multiple device support"
+                        >Yes</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html"
+                        aria-label="OpenZFS documentation: Virtual devices"
+                        >Yes</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Mirroring</th>
                     <td data-label="bcachefs">Yes</td>
-                    <td data-label="Btrfs">Yes</td>
-                    <td data-label="OpenZFS">Yes</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
+                        aria-label="Btrfs documentation: File mirroring"
+                        >Yes</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html"
+                        aria-label="OpenZFS documentation: Mirrors"
+                        >Yes</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Erasure coding / RAIDZ</th>
                     <td data-label="bcachefs">Yes (up to 3 parity)</td>
-                    <td data-label="Btrfs">Partial (RAID5/6 unstable)</td>
-                    <td data-label="OpenZFS">Yes (RAIDZ1/2/3)</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Status.html"
+                        aria-label="Btrfs documentation: RAID56 status"
+                        >Partial (RAID5/6 unstable)</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/RAIDZ.html"
+                        aria-label="OpenZFS documentation: RAIDZ"
+                        >Yes (RAIDZ1/2/3)</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Tiered caching</th>
                     <td data-label="bcachefs">Yes (device targets)</td>
-                    <td data-label="Btrfs">No built-in cache tier</td>
-                    <td data-label="OpenZFS">Partial (L2ARC, SLOG, special vdev)</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
+                        aria-label="Btrfs documentation: Feature overview"
+                        >No built-in tiering</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html"
+                        aria-label="OpenZFS documentation: L2ARC, SLOG and special vdevs"
+                        >Partial (L2ARC, SLOG, special vdev)</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Scrub &amp; self-healing</th>
                     <td data-label="bcachefs">Yes (with caveats)</td>
-                    <td data-label="Btrfs">Yes</td>
-                    <td data-label="OpenZFS">Yes</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Scrub.html"
+                        aria-label="Btrfs documentation: Scrub"
+                        >Yes</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/man/master/8/zpool-scrub.8.html"
+                        aria-label="OpenZFS documentation: zpool scrub"
+                        >Yes</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Online fsck</th>
                     <td data-label="bcachefs">Partial (in progress)</td>
-                    <td data-label="Btrfs">No (offline check)</td>
-                    <td data-label="OpenZFS">No (scrub only)</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/btrfs-check.html"
+                        aria-label="Btrfs documentation: Offline filesystem check"
+                        >Offline only</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/man/master/8/zpool-scrub.8.html"
+                        aria-label="OpenZFS documentation: zpool scrub"
+                        >Scrub only</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Send / receive</th>
                     <td data-label="bcachefs">No (roadmap)</td>
-                    <td data-label="Btrfs">Yes</td>
-                    <td data-label="OpenZFS">Yes</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Send-receive.html"
+                        aria-label="Btrfs documentation: Send and receive"
+                        >Yes</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/man/master/8/zfs-send.8.html"
+                        aria-label="OpenZFS documentation: zfs send"
+                        >Yes</a
+                      >
+                    </td>
                   </tr>
                   <tr>
                     <th scope="row">Deduplication</th>
                     <td data-label="bcachefs">No (wishlist)</td>
-                    <td data-label="Btrfs">Out-of-band (duperemove)</td>
-                    <td data-label="OpenZFS">Yes (in-band, RAM-heavy)</td>
+                    <td data-label="Btrfs">
+                      <a
+                        href="https://btrfs.readthedocs.io/en/stable/Deduplication.html"
+                        aria-label="Btrfs documentation: Deduplication"
+                        >Out-of-band (duperemove)</a
+                      >
+                    </td>
+                    <td data-label="OpenZFS">
+                      <a
+                        href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Deduplication.html"
+                        aria-label="OpenZFS documentation: Deduplication"
+                        >Yes (in-band, RAM-heavy)</a
+                      >
+                    </td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p class="compare-sources">
-              Sources:
+              Btrfs and OpenZFS values link to the official documentation page for each row.
+              Overview sources:
               <a href="https://bcachefs.org/bcachefs-principles-of-operation.pdf">bcachefs manual</a
               >, <a href="https://btrfs.readthedocs.io/en/stable/">Btrfs documentation</a> and
               <a href="https://openzfs.github.io/openzfs-docs/">OpenZFS documentation</a>.
