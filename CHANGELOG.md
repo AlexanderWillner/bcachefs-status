@@ -94,8 +94,9 @@ status page project, not to bcachefs.
 - Timeline "Not yet" block (34 features) is collapsible like Early, so it
   no longer dominates the page on mobile.
 - Optional collapsible feature comparison table for bcachefs 1.40.2 against
-  Btrfs and OpenZFS, with per-row links to official Btrfs and OpenZFS
-  documentation and a responsive layout.
+  Btrfs and OpenZFS, using compact check/partial/no marks with a legend,
+  per-row links to official Btrfs and OpenZFS documentation and a responsive
+  layout.
 
 ### Changed
 
