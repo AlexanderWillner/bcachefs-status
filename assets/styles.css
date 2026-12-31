@@ -1977,6 +1977,7 @@ h2 {
 
   .site-header,
   .controls,
+  .feedback-fab,
   .skip-link {
     display: none !important;
   }
