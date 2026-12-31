@@ -46,6 +46,7 @@
             <ul class="nav-list">
               <li><a href="#roadmap">Timeline</a></li>
               <li><a href="#features">Feature status</a></li>
+              <li><a href="#compare">Compare</a></li>
               <li><a href="#quirks">Quirks</a></li>
               <li><a href="#performance">Performance</a></li>
               <li><a href="#upgrades">Upgrade notes</a></li>
@@ -184,6 +185,143 @@
           </div>
 
           <div id="feature-groups">{{GROUPS}}</div>
+        </div>
+      </section>
+
+      <section class="compare" id="compare" aria-labelledby="compare-title">
+        <div class="shell">
+          <div class="section-head">
+            <h2 id="compare-title">Compare with other filesystems</h2>
+            <p class="section-note">
+              Optional coarse feature comparison with the closest peers, Btrfs and OpenZFS. The
+              bcachefs column follows the 1.40.2 reference release; the other columns reflect their
+              current documentation. This is a feature-overview aid, not a stability or performance
+              ranking; ext4, XFS and F2FS are performance baselines rather than feature peers and
+              are not listed.
+            </p>
+          </div>
+          <details class="compare-details">
+            <summary class="compare-summary">
+              <span class="compare-action">
+                <span class="compare-action-show">Show comparison</span>
+                <span class="compare-action-hide">Hide comparison</span>
+                <span class="compare-toggle" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <div class="table-shell">
+              <table class="compare-table">
+                <caption class="visually-hidden">
+                  Feature comparison: bcachefs 1.40.2, Btrfs and OpenZFS
+                </caption>
+                <colgroup>
+                  <col class="col-compare-feature" />
+                  <col class="col-compare-value" />
+                  <col class="col-compare-value" />
+                  <col class="col-compare-value" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Feature</th>
+                    <th scope="col">bcachefs 1.40.2</th>
+                    <th scope="col">Btrfs</th>
+                    <th scope="col">OpenZFS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Copy-on-write</th>
+                    <td data-label="bcachefs">Yes</td>
+                    <td data-label="Btrfs">Yes</td>
+                    <td data-label="OpenZFS">Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Data &amp; metadata checksums</th>
+                    <td data-label="bcachefs">Yes</td>
+                    <td data-label="Btrfs">Yes</td>
+                    <td data-label="OpenZFS">Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Snapshots &amp; subvolumes</th>
+                    <td data-label="bcachefs">Yes (writable snapshots)</td>
+                    <td data-label="Btrfs">Yes (subvolumes)</td>
+                    <td data-label="OpenZFS">Yes (datasets)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Reflinks / block cloning</th>
+                    <td data-label="bcachefs">Yes (indirect extents)</td>
+                    <td data-label="Btrfs">Yes</td>
+                    <td data-label="OpenZFS">Yes (2.2+)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Transparent compression</th>
+                    <td data-label="bcachefs">Yes</td>
+                    <td data-label="Btrfs">Yes</td>
+                    <td data-label="OpenZFS">Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Encryption</th>
+                    <td data-label="bcachefs">Yes (whole FS)</td>
+                    <td data-label="Btrfs">No native (dm-crypt)</td>
+                    <td data-label="OpenZFS">Yes (per dataset)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Multi-device pools</th>
+                    <td data-label="bcachefs">Yes</td>
+                    <td data-label="Btrfs">Yes</td>
+                    <td data-label="OpenZFS">Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Mirroring</th>
+                    <td data-label="bcachefs">Yes</td>
+                    <td data-label="Btrfs">Yes</td>
+                    <td data-label="OpenZFS">Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Erasure coding / RAIDZ</th>
+                    <td data-label="bcachefs">Yes (up to 3 parity)</td>
+                    <td data-label="Btrfs">Partial (RAID5/6 unstable)</td>
+                    <td data-label="OpenZFS">Yes (RAIDZ1/2/3)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Tiered caching</th>
+                    <td data-label="bcachefs">Yes (device targets)</td>
+                    <td data-label="Btrfs">No built-in cache tier</td>
+                    <td data-label="OpenZFS">Partial (L2ARC, SLOG, special vdev)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Scrub &amp; self-healing</th>
+                    <td data-label="bcachefs">Yes (with caveats)</td>
+                    <td data-label="Btrfs">Yes</td>
+                    <td data-label="OpenZFS">Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Online fsck</th>
+                    <td data-label="bcachefs">Partial (in progress)</td>
+                    <td data-label="Btrfs">No (offline check)</td>
+                    <td data-label="OpenZFS">No (scrub only)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Send / receive</th>
+                    <td data-label="bcachefs">No (roadmap)</td>
+                    <td data-label="Btrfs">Yes</td>
+                    <td data-label="OpenZFS">Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Deduplication</th>
+                    <td data-label="bcachefs">No (wishlist)</td>
+                    <td data-label="Btrfs">Out-of-band (duperemove)</td>
+                    <td data-label="OpenZFS">Yes (in-band, RAM-heavy)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="compare-sources">
+              Sources:
+              <a href="https://bcachefs.org/bcachefs-principles-of-operation.pdf">bcachefs manual</a
+              >, <a href="https://btrfs.readthedocs.io/en/stable/">Btrfs documentation</a> and
+              <a href="https://openzfs.github.io/openzfs-docs/">OpenZFS documentation</a>.
+            </p>
+          </details>
         </div>
       </section>
 

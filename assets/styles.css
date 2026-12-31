@@ -1301,6 +1301,207 @@ h2 {
   }
 }
 
+/* Compare */
+
+.compare {
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.compare .section-head {
+  gap: 1rem;
+}
+
+.compare-details {
+  margin-top: 1.5rem;
+}
+
+.compare-details summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.compare-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.compare-summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.compare-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.compare-action-show,
+.compare-action-hide {
+  display: inline;
+}
+
+.compare-details[open] .compare-action-show,
+.compare-details:not([open]) .compare-action-hide {
+  display: none;
+}
+
+.compare-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.compare-toggle::before {
+  content: "+";
+}
+
+.compare-details[open] .compare-toggle::before {
+  content: "−";
+}
+
+.compare-details summary:hover .compare-action,
+.compare-details summary:hover .compare-toggle {
+  color: var(--ink);
+  border-color: var(--muted);
+}
+
+.compare-details .table-shell {
+  margin-top: 1.25rem;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.88rem;
+}
+
+.col-compare-feature {
+  width: 24%;
+}
+
+.col-compare-value {
+  width: 25.33%;
+}
+
+.compare-table thead th {
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.compare-table tbody th,
+.compare-table tbody td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.compare-table thead th:first-child,
+.compare-table tbody th {
+  padding-left: 0;
+}
+
+.compare-table thead th:last-child,
+.compare-table tbody td:last-child {
+  padding-right: 0;
+}
+
+.compare-table tbody th {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.compare-table tbody tr:hover {
+  background: color-mix(in oklab, var(--ink) 2.5%, transparent);
+}
+
+.compare-sources {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.compare-sources a {
+  color: var(--ink-soft);
+  text-decoration-color: var(--line-strong);
+}
+
+.compare-sources a:hover {
+  color: var(--accent);
+}
+
+@container (width < 780px) {
+  .compare-table,
+  .compare-table thead,
+  .compare-table tbody,
+  .compare-table tr,
+  .compare-table th,
+  .compare-table td {
+    display: block;
+  }
+
+  .compare-table thead,
+  .compare-table colgroup {
+    display: none;
+  }
+
+  .compare-table tbody tr {
+    padding: 1.1rem 0 1.15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .compare-table tbody tr:hover {
+    background: transparent;
+  }
+
+  .compare-table tbody th,
+  .compare-table tbody td {
+    padding: 0.24rem 0;
+    border: 0;
+  }
+
+  .compare-table tbody th {
+    padding-bottom: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .compare-table tbody td {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: start;
+  }
+
+  .compare-table tbody td::before {
+    content: attr(data-label);
+    padding-top: 0.15em;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+}
+
 /* Quirks */
 
 .quirks {
