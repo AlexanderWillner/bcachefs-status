@@ -1431,6 +1431,18 @@ h2 {
   line-height: 1.35;
 }
 
+.compare-table td a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.compare-table td a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
 .compare-table tbody tr:hover {
   background: color-mix(in oklab, var(--ink) 2.5%, transparent);
 }
