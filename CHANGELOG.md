@@ -101,6 +101,8 @@ status page project, not to bcachefs.
   and status corrections.
 - Comparison table now shows the date its Btrfs and OpenZFS documentation was
   checked.
+- Comparison symbols show a summary on hover and open a detail panel with the
+  source link on click.
 
 ### Changed
 

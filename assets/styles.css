@@ -1431,27 +1431,53 @@ h2 {
   line-height: 1.35;
 }
 
-.compare-value {
+.compare-cell {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.compare-cell summary {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.35rem;
-}
-
-.compare-table td a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35rem;
   min-height: 1.5rem;
-  color: inherit;
-  text-decoration: none;
+  padding: 0;
   border-bottom: 1px dotted var(--line-strong);
+  color: inherit;
+  cursor: pointer;
+  list-style: none;
 }
 
-.compare-table td a:hover,
-.compare-table td a:focus-visible {
-  color: var(--ink);
+.compare-cell summary::-webkit-details-marker {
+  display: none;
+}
+
+.compare-cell summary:hover,
+.compare-cell summary:focus-visible,
+.compare-cell[open] summary {
   border-bottom-color: currentColor;
+}
+
+.compare-popover {
+  max-width: 18rem;
+  margin: 0.45rem 0 0;
+  padding: 0.55rem 0.65rem;
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.compare-popover p {
+  margin: 0 0 0.35rem;
+}
+
+.compare-popover a {
+  color: var(--accent);
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
 }
 
 .compare-mark {
