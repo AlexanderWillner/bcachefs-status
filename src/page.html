@@ -195,9 +195,10 @@
             <p class="section-note">
               Optional coarse feature comparison with the closest peers, Btrfs and OpenZFS. The
               bcachefs column follows the 1.40.2 reference release; the other columns reflect their
-              documentation as checked on <time datetime="2026-12-31">31 December 2026</time>. This
-              is a feature-overview aid, not a stability or performance ranking; ext4, XFS and F2FS
-              are performance baselines rather than feature peers and are not listed.
+              documentation as checked on <time datetime="2026-12-31">31 December 2026</time>. Hover
+              a symbol for a summary, or click it for details and the source link. This is a
+              feature-overview aid, not a stability or performance ranking; ext4, XFS and F2FS are
+              performance baselines rather than feature peers and are not listed.
             </p>
           </div>
           <details class="compare-details">
@@ -231,439 +232,778 @@
                   <tr>
                     <th scope="row">Copy-on-write</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Copy-on-write for data and metadata. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Copy-on-write for data and metadata.</p>
+                          <a href="#feature-cow">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
-                          aria-label="Btrfs documentation: Copy-on-write, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs uses copy-on-write for data and metadata. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Btrfs uses copy-on-write for data and metadata.</p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
+                            >Btrfs documentation: Introduction</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Copy-on-write.html"
-                          aria-label="OpenZFS documentation: Copy-on-write, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS uses copy-on-write for data and metadata. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS uses copy-on-write for data and metadata.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Copy-on-write.html"
+                            >OpenZFS documentation: Copy-on-write</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Data &amp; metadata checksums</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Checksums protect data and metadata. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Checksums protect data and metadata.</p>
+                          <a href="#feature-checksums">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Checksumming.html"
-                          aria-label="Btrfs documentation: Checksumming, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs checksums data and metadata (crc32c, xxhash, sha256, blake2b). Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            Btrfs checksums data and metadata (crc32c, xxhash, sha256, blake2b).
+                          </p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Checksumming.html"
+                            >Btrfs documentation: Checksumming</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Checksums.html"
-                          aria-label="OpenZFS documentation: Checksums, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS provides end-to-end checksums and repairs from redundancy where possible. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            OpenZFS provides end-to-end checksums and repairs from redundancy where
+                            possible.
+                          </p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Checksums.html"
+                            >OpenZFS documentation: Checksums</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Snapshots &amp; subvolumes</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Writable and read-only key-versioned snapshots. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Writable and read-only key-versioned snapshots.</p>
+                          <a href="#feature-snapshots">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Subvolumes.html"
-                          aria-label="Btrfs documentation: Subvolumes and snapshots, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs provides snapshots as read-write or read-only subvolumes. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Btrfs provides snapshots as read-write or read-only subvolumes.</p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Subvolumes.html"
+                            >Btrfs documentation: Subvolumes</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Datasets/Snapshots%20and%20Clones.html"
-                          aria-label="OpenZFS documentation: Snapshots and clones, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS provides snapshots and clones of datasets. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS provides snapshots and clones of datasets.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Datasets/Snapshots%20and%20Clones.html"
+                            >OpenZFS documentation: Snapshots and Clones</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Reflinks / block cloning</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Reflinks via FICLONE; indirect extents stay indirect. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Reflinks via FICLONE; indirect extents stay indirect.</p>
+                          <a href="#feature-reflink">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Reflink.html"
-                          aria-label="Btrfs documentation: Reflink, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs supports reflinks via FICLONE. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Btrfs supports reflinks via FICLONE.</p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Reflink.html"
+                            >Btrfs documentation: Reflink</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Block%20Cloning.html"
-                          aria-label="OpenZFS documentation: Block cloning, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS block cloning makes shallow copies of file blocks. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS block cloning makes shallow copies of file blocks.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Block%20Cloning.html"
+                            >OpenZFS documentation: Block Cloning</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Transparent compression</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Transparent compression with zstd, lz4 and other algorithms. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Transparent compression with zstd, lz4 and other algorithms.</p>
+                          <a href="#feature-compression">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Compression.html"
-                          aria-label="Btrfs documentation: Compression, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs compresses transparently with zlib, lzo or zstd. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Btrfs compresses transparently with zlib, lzo or zstd.</p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Compression.html"
+                            >Btrfs documentation: Compression</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Compression.html"
-                          aria-label="OpenZFS documentation: Compression, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS compresses transparently per record and dataset. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS compresses transparently per record and dataset.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Compression.html"
+                            >OpenZFS documentation: Compression</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Encryption</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes: whole FS</span
-                        ><span class="compare-note" aria-hidden="true">whole FS</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Whole-filesystem ChaCha20/Poly1305 encryption, enabled at format time. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="compare-note" aria-hidden="true">whole FS</span
+                          ><span class="visually-hidden">Available: whole FS. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            Whole-filesystem ChaCha20/Poly1305 encryption, enabled at format time.
+                          </p>
+                          <a href="#feature-encryption">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.wiki.kernel.org/index.php/FAQ"
-                          aria-label="Btrfs FAQ: No native encryption, dm-crypt only"
-                          ><span class="compare-mark" data-compare="no" aria-hidden="true">–</span
-                          ><span class="compare-note" aria-hidden="true">dm-crypt</span></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs has no native filesystem encryption; use dm-crypt below it. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="no" aria-hidden="true">–</span
+                          ><span class="compare-note" aria-hidden="true">dm-crypt</span
+                          ><span class="visually-hidden"
+                            >Not available: dm-crypt. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Btrfs has no native filesystem encryption; use dm-crypt below it.</p>
+                          <a href="https://btrfs.wiki.kernel.org/index.php/FAQ"
+                            >Btrfs FAQ: Encryption</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Encryption.html"
-                          aria-label="OpenZFS documentation: Native encryption, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                          ><span class="compare-note" aria-hidden="true">per dataset</span></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS provides native per-dataset encryption with its own key. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="compare-note" aria-hidden="true">per dataset</span
+                          ><span class="visually-hidden">Available: per dataset. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS provides native per-dataset encryption with its own key.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Encryption.html"
+                            >OpenZFS documentation: Native Encryption</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Multi-device pools</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Multi-device filesystems with replication and erasure coding. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Multi-device filesystems with replication and erasure coding.</p>
+                          <a href="#feature-multi-device">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
-                          aria-label="Btrfs documentation: Multiple device support, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs integrates multiple-device support in the filesystem. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Btrfs integrates multiple-device support in the filesystem.</p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
+                            >Btrfs documentation: Introduction</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html"
-                          aria-label="OpenZFS documentation: Virtual devices, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS storage pools aggregate and stripe across top-level vdevs. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS storage pools aggregate and stripe across top-level vdevs.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html"
+                            >OpenZFS documentation: VDEVs</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Mirroring</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Replication stores copies across devices. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Replication stores copies across devices.</p>
+                          <a href="#feature-replication">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
-                          aria-label="Btrfs documentation: File mirroring, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs supports file mirroring profiles such as RAID1 and RAID10. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Btrfs supports file mirroring profiles such as RAID1 and RAID10.</p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
+                            >Btrfs documentation: Introduction</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html"
-                          aria-label="OpenZFS documentation: Mirrors, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS mirror vdevs store the same data on two or more devices. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS mirror vdevs store the same data on two or more devices.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html"
+                            >OpenZFS documentation: VDEVs</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Erasure coding / RAIDZ</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes: 3 parity</span
-                        ><span class="compare-note" aria-hidden="true">3 parity</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Erasure coding supports up to three parity blocks in 1.40.2. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="compare-note" aria-hidden="true">3 parity</span
+                          ><span class="visually-hidden">Available: 3 parity. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Erasure coding supports up to three parity blocks in 1.40.2.</p>
+                          <a href="#feature-erasure-coding-3-parity">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Status.html"
-                          aria-label="Btrfs documentation: RAID56 status, partial"
-                          ><span class="compare-mark" data-compare="partial" aria-hidden="true"
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Partial: Btrfs RAID5/6 is documented as unstable. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="partial" aria-hidden="true"
                             >~</span
-                          ><span class="compare-note" aria-hidden="true">RAID5/6</span></a
-                        ></span
-                      >
+                          ><span class="compare-note" aria-hidden="true">RAID5/6</span
+                          ><span class="visually-hidden"
+                            >Partial or caveats: RAID5/6. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Partial: Btrfs RAID5/6 is documented as unstable.</p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Status.html"
+                            >Btrfs documentation: Status</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/RAIDZ.html"
-                          aria-label="OpenZFS documentation: RAIDZ, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                          ><span class="compare-note" aria-hidden="true">RAIDZ1-3</span></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS RAIDZ1/2/3 provides one, two or three parity blocks. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="compare-note" aria-hidden="true">RAIDZ1-3</span
+                          ><span class="visually-hidden">Available: RAIDZ1-3. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS RAIDZ1/2/3 provides one, two or three parity blocks.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/RAIDZ.html"
+                            >OpenZFS documentation: RAIDZ</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Tiered caching</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                        ><span class="visually-hidden">Yes: device targets</span
-                        ><span class="compare-note" aria-hidden="true">device targets</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Device targets provide tiered placement and caching. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="compare-note" aria-hidden="true">device targets</span
+                          ><span class="visually-hidden"
+                            >Available: device targets. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Device targets provide tiered placement and caching.</p>
+                          <a href="#feature-tiered-caching">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
-                          aria-label="Btrfs documentation: Feature overview, no built-in tiering"
-                          ><span class="compare-mark" data-compare="no" aria-hidden="true">–</span
-                          ><span class="compare-note" aria-hidden="true">not built-in</span></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs has no built-in tiered cache; use a block-layer cache such as bcache. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="no" aria-hidden="true">–</span
+                          ><span class="compare-note" aria-hidden="true">not built-in</span
+                          ><span class="visually-hidden"
+                            >Not available: not built-in. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            Btrfs has no built-in tiered cache; use a block-layer cache such as
+                            bcache.
+                          </p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Introduction.html"
+                            >Btrfs documentation: Introduction</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html"
-                          aria-label="OpenZFS documentation: L2ARC, SLOG and special vdevs, partial"
-                          ><span class="compare-mark" data-compare="partial" aria-hidden="true"
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Partial: OpenZFS has L2ARC, SLOG and special vdevs, not automatic tiering. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="partial" aria-hidden="true"
                             >~</span
-                          ><span class="compare-note" aria-hidden="true"
-                            >L2ARC/SLOG/special</span
-                          ></a
-                        ></span
-                      >
+                          ><span class="compare-note" aria-hidden="true">L2ARC/SLOG/special</span
+                          ><span class="visually-hidden"
+                            >Partial or caveats: L2ARC/SLOG/special. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            Partial: OpenZFS has L2ARC, SLOG and special vdevs, not automatic
+                            tiering.
+                          </p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html"
+                            >OpenZFS documentation: VDEVs</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Scrub &amp; self-healing</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="partial" aria-hidden="true"
-                          >~</span
-                        ><span class="visually-hidden">Partial: caveats</span
-                        ><span class="compare-note" aria-hidden="true">caveats</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Partial: scrub runs, but open issues #1316/#1319 report damage-counting caveats. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="partial" aria-hidden="true"
+                            >~</span
+                          ><span class="compare-note" aria-hidden="true">caveats</span
+                          ><span class="visually-hidden"
+                            >Partial or caveats: caveats. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            Partial: scrub runs, but open issues #1316/#1319 report damage-counting
+                            caveats.
+                          </p>
+                          <a href="#feature-scrub">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Scrub.html"
-                          aria-label="Btrfs documentation: Scrub, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs scrub verifies checksums and repairs from replicas where possible. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            Btrfs scrub verifies checksums and repairs from replicas where possible.
+                          </p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Scrub.html"
+                            >Btrfs documentation: Scrub</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/man/master/8/zpool-scrub.8.html"
-                          aria-label="OpenZFS documentation: zpool scrub, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS zpool scrub verifies checksums and repairs from redundancy where possible. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            OpenZFS zpool scrub verifies checksums and repairs from redundancy where
+                            possible.
+                          </p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/man/master/8/zpool-scrub.8.html"
+                            >OpenZFS documentation: zpool scrub</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Online fsck</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="partial" aria-hidden="true"
-                          >~</span
-                        ><span class="visually-hidden">Partial: in progress</span
-                        ><span class="compare-note" aria-hidden="true">in progress</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Partial: fix_safe repairs and online passes exist; full online check-and-repair is unfinished. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="partial" aria-hidden="true"
+                            >~</span
+                          ><span class="compare-note" aria-hidden="true">in progress</span
+                          ><span class="visually-hidden"
+                            >Partial or caveats: in progress. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            Partial: fix_safe repairs and online passes exist; full online
+                            check-and-repair is unfinished.
+                          </p>
+                          <a href="#feature-online-fsck">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/btrfs-check.html"
-                          aria-label="Btrfs documentation: Offline filesystem check, no online fsck"
-                          ><span class="compare-mark" data-compare="no" aria-hidden="true">–</span
-                          ><span class="compare-note" aria-hidden="true">offline check</span></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs filesystem check is primarily offline; it can run on a mounted filesystem with --force. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="no" aria-hidden="true">–</span
+                          ><span class="compare-note" aria-hidden="true">offline check</span
+                          ><span class="visually-hidden"
+                            >Not available: offline check. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            Btrfs filesystem check is primarily offline; it can run on a mounted
+                            filesystem with --force.
+                          </p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/btrfs-check.html"
+                            >Btrfs documentation: btrfs-check</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/man/master/8/zpool-scrub.8.html"
-                          aria-label="OpenZFS documentation: zpool scrub, no online fsck"
-                          ><span class="compare-mark" data-compare="no" aria-hidden="true">–</span
-                          ><span class="compare-note" aria-hidden="true">scrub only</span></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS has no full online fsck; zpool scrub verifies data and repairs where possible. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="no" aria-hidden="true">–</span
+                          ><span class="compare-note" aria-hidden="true">scrub only</span
+                          ><span class="visually-hidden"
+                            >Not available: scrub only. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            OpenZFS has no full online fsck; zpool scrub verifies data and repairs
+                            where possible.
+                          </p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/man/master/8/zpool-scrub.8.html"
+                            >OpenZFS documentation: zpool scrub</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Send / receive</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="no" aria-hidden="true">–</span
-                        ><span class="visually-hidden">No: roadmap</span
-                        ><span class="compare-note" aria-hidden="true">roadmap</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Not implemented; listed on the roadmap. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="no" aria-hidden="true">–</span
+                          ><span class="compare-note" aria-hidden="true">roadmap</span
+                          ><span class="visually-hidden">Not available: roadmap. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Not implemented; listed on the roadmap.</p>
+                          <a href="#feature-send-receive">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Send-receive.html"
-                          aria-label="Btrfs documentation: Send and receive, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Btrfs send/receive streams subvolume changes incrementally. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Btrfs send/receive streams subvolume changes incrementally.</p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Send-receive.html"
+                            >Btrfs documentation: Send/receive</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/man/master/8/zfs-send.8.html"
-                          aria-label="OpenZFS documentation: zfs send, yes"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true"
-                            >✓</span
-                          ></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS zfs send/receive streams snapshots and incremental updates. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="visually-hidden">Available. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS zfs send/receive streams snapshots and incremental updates.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/man/master/8/zfs-send.8.html"
+                            >OpenZFS documentation: zfs send</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                   <tr>
                     <th scope="row">Deduplication</th>
                     <td data-label="bcachefs">
-                      <span class="compare-value"
-                        ><span class="compare-mark" data-compare="no" aria-hidden="true">–</span
-                        ><span class="visually-hidden">No: wishlist</span
-                        ><span class="compare-note" aria-hidden="true">wishlist</span></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Not implemented; listed on the wishlist. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="no" aria-hidden="true">–</span
+                          ><span class="compare-note" aria-hidden="true">wishlist</span
+                          ><span class="visually-hidden"
+                            >Not available: wishlist. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>Not implemented; listed on the wishlist.</p>
+                          <a href="#feature-dedupe">bcachefs feature row</a>
+                        </div>
+                      </details>
                     </td>
                     <td data-label="Btrfs">
-                      <span class="compare-value"
-                        ><a
-                          href="https://btrfs.readthedocs.io/en/stable/Deduplication.html"
-                          aria-label="Btrfs documentation: Deduplication, out-of-band only"
-                          ><span class="compare-mark" data-compare="partial" aria-hidden="true"
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="Partial: Btrfs supports only out-of-band deduplication with tools such as duperemove. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="partial" aria-hidden="true"
                             >~</span
-                          ><span class="compare-note" aria-hidden="true">out-of-band</span></a
-                        ></span
-                      >
+                          ><span class="compare-note" aria-hidden="true">out-of-band</span
+                          ><span class="visually-hidden"
+                            >Partial or caveats: out-of-band. Show details</span
+                          >
+                        </summary>
+                        <div class="compare-popover">
+                          <p>
+                            Partial: Btrfs supports only out-of-band deduplication with tools such
+                            as duperemove.
+                          </p>
+                          <a href="https://btrfs.readthedocs.io/en/stable/Deduplication.html"
+                            >Btrfs documentation: Deduplication</a
+                          >
+                        </div>
+                      </details>
                     </td>
                     <td data-label="OpenZFS">
-                      <span class="compare-value"
-                        ><a
-                          href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Deduplication.html"
-                          aria-label="OpenZFS documentation: Deduplication, in-band and RAM-heavy"
-                          ><span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
-                          ><span class="compare-note" aria-hidden="true">RAM-heavy</span></a
-                        ></span
-                      >
+                      <details class="compare-cell" name="compare-detail">
+                        <summary
+                          title="OpenZFS dedup is in-band and synchronous, and is RAM-heavy. Click for details and source."
+                        >
+                          <span class="compare-mark" data-compare="yes" aria-hidden="true">✓</span
+                          ><span class="compare-note" aria-hidden="true">RAM-heavy</span
+                          ><span class="visually-hidden">Available: RAM-heavy. Show details</span>
+                        </summary>
+                        <div class="compare-popover">
+                          <p>OpenZFS dedup is in-band and synchronous, and is RAM-heavy.</p>
+                          <a
+                            href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Deduplication.html"
+                            >OpenZFS documentation: Deduplication</a
+                          >
+                        </div>
+                      </details>
                     </td>
                   </tr>
                 </tbody>
